@@ -36,6 +36,7 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
           <TableHead className="w-24">检查人</TableHead>
           <TableHead className="min-w-32">检查内容</TableHead>
           <TableHead className="w-24">结果</TableHead>
+          <TableHead className="min-w-32">整改情况</TableHead>
           <TableHead className="w-24">操作</TableHead>
         </TableRow>
       </TableHeader>
@@ -53,6 +54,9 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
               <Badge className={resultColors[check.result]}>
                 {check.result}
               </Badge>
+            </TableCell>
+            <TableCell className="max-w-xs truncate" title={check.rectificationRequire || ''}>
+              {check.rectificationRequire || '-'}
             </TableCell>
             <TableCell>
               <div className="flex gap-1">
