@@ -60,7 +60,7 @@ export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerT
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-20">编号</TableHead>
+            <TableHead className="w-16">序号</TableHead>
             <TableHead className="w-20">姓名</TableHead>
             <TableHead className="w-16">性别</TableHead>
             <TableHead className="w-28">联系电话</TableHead>
@@ -73,9 +73,9 @@ export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerT
           </TableRow>
         </TableHeader>
         <TableBody>
-          {workers.map((worker) => (
+          {workers.map((worker, index) => (
             <TableRow key={worker.id}>
-              <TableCell className="font-mono text-sm">{worker.id}</TableCell>
+              <TableCell className="text-center">{index + 1}</TableCell>
               <TableCell className="font-medium">{worker.name}</TableCell>
               <TableCell>{worker.gender}</TableCell>
               <TableCell>{worker.phone}</TableCell>
