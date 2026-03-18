@@ -300,11 +300,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <HazardTable
-                  hazards={hazards}
-                  onEdit={handleEditHazard}
-                  onDelete={handleDeleteHazard}
-                />
+                <HazardTable hazards={hazards} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -327,11 +323,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <CheckTable
-                  checks={checks}
-                  onEdit={handleEditCheck}
-                  onDelete={handleDeleteCheck}
-                />
+                <CheckTable checks={checks} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -354,11 +346,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <TrainingTable
-                  trainings={trainings}
-                  onEdit={handleEditTraining}
-                  onDelete={handleDeleteTraining}
-                />
+                <TrainingTable trainings={trainings} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -381,11 +369,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <SpecialWorkerTable
-                  workers={specialWorkers}
-                  onEdit={handleEditSpecialWorker}
-                  onDelete={handleDeleteSpecialWorker}
-                />
+                <SpecialWorkerTable workers={specialWorkers} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -408,11 +392,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <WorkPermitTable
-                  permits={workPermits}
-                  onEdit={handleEditWorkPermit}
-                  onDelete={handleDeleteWorkPermit}
-                />
+                <WorkPermitTable permits={workPermits} />
               </CardContent>
             </Card>
           </TabsContent>
@@ -435,11 +415,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <HSEAssessmentTable
-                  assessments={hseAssessments}
-                  onEdit={handleEditHSEAssessment}
-                  onDelete={handleDeleteHSEAssessment}
-                />
+                <HSEAssessmentTable assessments={hseAssessments} />
               </CardContent>
             </Card>
           </TabsContent>

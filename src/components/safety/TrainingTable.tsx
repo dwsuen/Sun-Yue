@@ -1,7 +1,6 @@
 'use client';
 
 import { SafetyTraining } from '@/types/safety';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -11,12 +10,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Pencil, Trash2 } from 'lucide-react';
 
 interface TrainingTableProps {
   trainings: SafetyTraining[];
-  onEdit: (training: SafetyTraining) => void;
-  onDelete: (id: string) => void;
 }
 
 const trainingTypeColors = {
@@ -26,27 +22,24 @@ const trainingTypeColors = {
   '应急演练': 'bg-orange-100 text-orange-800',
 };
 
-export function TrainingTable({ trainings, onEdit, onDelete }: TrainingTableProps) {
+export function TrainingTable({ trainings }: TrainingTableProps) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-24">编号</TableHead>
-          <TableHead className="w-32">项目名称</TableHead>
+          <TableHead className="w-16">序号</TableHead>
           <TableHead className="w-24">培训类型</TableHead>
           <TableHead className="w-24">培训日期</TableHead>
           <TableHead className="w-24">培训人</TableHead>
           <TableHead className="min-w-32">培训内容</TableHead>
           <TableHead className="w-20">人数</TableHead>
           <TableHead className="w-20">时长(h)</TableHead>
-          <TableHead className="w-24">操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {trainings.map((training) => (
+        {trainings.map((training, index) => (
           <TableRow key={training.id}>
-            <TableCell className="font-mono text-sm">{training.id}</TableCell>
-            <TableCell className="font-medium">{training.projectName}</TableCell>
+            <TableCell className="text-center">{index + 1}</TableCell>
             <TableCell>
               <Badge className={trainingTypeColors[training.trainingType]}>
                 {training.trainingType}
@@ -59,24 +52,6 @@ export function TrainingTable({ trainings, onEdit, onDelete }: TrainingTableProp
             </TableCell>
             <TableCell>{training.participants}</TableCell>
             <TableCell>{training.duration}</TableCell>
-            <TableCell>
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onEdit(training)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onDelete(training.id)}
-                >
-                  <Trash2 className="h-4 w-4 text-red-500" />
-                </Button>
-              </div>
-            </TableCell>
           </TableRow>
         ))}
       </TableBody>

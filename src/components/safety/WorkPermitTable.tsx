@@ -1,7 +1,6 @@
 'use client';
 
 import { WorkPermit } from '@/types/safety';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -11,12 +10,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Pencil, Trash2 } from 'lucide-react';
 
 interface WorkPermitTableProps {
   permits: WorkPermit[];
-  onEdit: (permit: WorkPermit) => void;
-  onDelete: (id: string) => void;
 }
 
 const typeColors: Record<string, string> = {
@@ -39,7 +35,7 @@ const statusColors: Record<string, string> = {
   '已取消': 'bg-red-100 text-red-800',
 };
 
-export function WorkPermitTable({ permits, onEdit, onDelete }: WorkPermitTableProps) {
+export function WorkPermitTable({ permits }: WorkPermitTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -52,7 +48,6 @@ export function WorkPermitTable({ permits, onEdit, onDelete }: WorkPermitTablePr
           <TableHead className="w-24">作业负责人</TableHead>
           <TableHead className="w-28">作业时间</TableHead>
           <TableHead className="w-20">状态</TableHead>
-          <TableHead className="w-24">操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -77,24 +72,6 @@ export function WorkPermitTable({ permits, onEdit, onDelete }: WorkPermitTablePr
               <Badge className={statusColors[permit.status]}>
                 {permit.status}
               </Badge>
-            </TableCell>
-            <TableCell>
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onEdit(permit)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onDelete(permit.id)}
-                >
-                  <Trash2 className="h-4 w-4 text-red-500" />
-                </Button>
-              </div>
             </TableCell>
           </TableRow>
         ))}

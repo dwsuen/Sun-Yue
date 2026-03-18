@@ -18,12 +18,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Pencil, Trash2, FileImage, ExternalLink } from 'lucide-react';
+import { FileImage, ExternalLink } from 'lucide-react';
 
 interface SpecialWorkerTableProps {
   workers: SpecialWorker[];
-  onEdit: (worker: SpecialWorker) => void;
-  onDelete: (id: string) => void;
 }
 
 const statusColors: Record<string, string> = {
@@ -44,7 +42,7 @@ const workTypeColors: Record<string, string> = {
   '其他': 'bg-gray-100 text-gray-800',
 };
 
-export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerTableProps) {
+export function SpecialWorkerTable({ workers }: SpecialWorkerTableProps) {
   const [selectedCertificate, setSelectedCertificate] = useState<string | null>(null);
   const [selectedWorkerName, setSelectedWorkerName] = useState<string>('');
 
@@ -69,7 +67,6 @@ export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerT
             <TableHead className="w-24">有效期至</TableHead>
             <TableHead className="w-20">证书状态</TableHead>
             <TableHead className="w-20">证书</TableHead>
-            <TableHead className="w-24">操作</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -105,24 +102,6 @@ export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerT
                 ) : (
                   <span className="text-xs text-gray-400">未上传</span>
                 )}
-              </TableCell>
-              <TableCell>
-                <div className="flex gap-1">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => onEdit(worker)}
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => onDelete(worker.id)}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </Button>
-                </div>
               </TableCell>
             </TableRow>
           ))}

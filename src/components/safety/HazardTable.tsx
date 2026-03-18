@@ -1,7 +1,6 @@
 'use client';
 
 import { SafetyHazard } from '@/types/safety';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -11,12 +10,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Pencil, Trash2 } from 'lucide-react';
 
 interface HazardTableProps {
   hazards: SafetyHazard[];
-  onEdit: (hazard: SafetyHazard) => void;
-  onDelete: (id: string) => void;
 }
 
 const levelColors = {
@@ -33,7 +29,7 @@ const statusColors = {
   '已验收': 'bg-blue-100 text-blue-800',
 };
 
-export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
+export function HazardTable({ hazards }: HazardTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -44,7 +40,6 @@ export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
           <TableHead className="min-w-48">描述</TableHead>
           <TableHead className="w-24">发现日期</TableHead>
           <TableHead className="w-20">状态</TableHead>
-          <TableHead className="w-24">操作</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -65,24 +60,6 @@ export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
               <Badge className={statusColors[hazard.status]}>
                 {hazard.status}
               </Badge>
-            </TableCell>
-            <TableCell>
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onEdit(hazard)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onDelete(hazard.id)}
-                >
-                  <Trash2 className="h-4 w-4 text-red-500" />
-                </Button>
-              </div>
             </TableCell>
           </TableRow>
         ))}
