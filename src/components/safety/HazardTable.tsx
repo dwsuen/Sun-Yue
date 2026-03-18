@@ -39,7 +39,6 @@ export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
       <TableHeader>
         <TableRow>
           <TableHead className="w-16">序号</TableHead>
-          <TableHead className="w-32">项目名称</TableHead>
           <TableHead className="w-24">隐患类型</TableHead>
           <TableHead className="w-20">等级</TableHead>
           <TableHead className="min-w-48">描述</TableHead>
@@ -52,7 +51,6 @@ export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
         {hazards.map((hazard, index) => (
           <TableRow key={hazard.id}>
             <TableCell className="text-center">{index + 1}</TableCell>
-            <TableCell className="font-medium">{hazard.projectName}</TableCell>
             <TableCell>{hazard.category}</TableCell>
             <TableCell>
               <Badge className={levelColors[hazard.level]}>
