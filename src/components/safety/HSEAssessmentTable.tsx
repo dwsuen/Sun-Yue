@@ -44,7 +44,7 @@ export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessm
           <TableHead className="w-24">考核类型</TableHead>
           <TableHead className="w-32">考核对象</TableHead>
           <TableHead className="w-24">考核日期</TableHead>
-          <TableHead className="w-20">得分</TableHead>
+          <TableHead className="w-24">考核金额</TableHead>
           <TableHead className="w-20">结果</TableHead>
           <TableHead className="w-24">整改状态</TableHead>
           <TableHead className="w-24">操作</TableHead>
@@ -62,7 +62,7 @@ export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessm
             </TableCell>
             <TableCell>{assessment.targetName}</TableCell>
             <TableCell>{assessment.assessmentDate}</TableCell>
-            <TableCell className="font-semibold">{assessment.score}</TableCell>
+            <TableCell className="font-semibold text-red-600">{assessment.amount?.toLocaleString() || 0} 元</TableCell>
             <TableCell>
               <Badge className={resultColors[assessment.result]}>
                 {assessment.result}

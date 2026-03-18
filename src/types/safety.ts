@@ -175,7 +175,7 @@ export interface HSEAssessment {
   targetName: string; // 考核对象名称（单位或个人）
   assessmentDate: string; // 考核日期
   assessmentContent: string; // 考核内容
-  score: number; // 得分
+  amount: number; // 考核金额（元）
   result: HSEAssessmentResult; // 考核结果
   assessor: string; // 考核人
   issues?: string; // 存在问题

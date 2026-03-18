@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       targetName: item.target_name,
       assessmentDate: item.assessment_date,
       assessmentContent: item.assessment_content,
-      score: item.score,
+      amount: item.score,
       result: item.result,
       assessor: item.assessor,
       issues: item.issues,
@@ -61,10 +61,11 @@ export async function POST(request: NextRequest) {
       .insert({
         assessment_no: assessmentNo,
         assessment_type: body.assessmentType,
+        target_type: '单位', // 设置默认值
         target_name: body.targetName,
         assessment_date: body.assessmentDate,
         assessment_content: body.assessmentContent,
-        score: body.score || 0,
+        score: body.amount || 0,
         result: body.result || '合格',
         assessor: body.assessor,
         issues: body.issues,
@@ -114,10 +115,11 @@ export async function PUT(request: NextRequest) {
       .from('hse_assessments')
       .update({
         assessment_type: body.assessmentType,
+        target_type: '单位', // 设置默认值
         target_name: body.targetName,
         assessment_date: body.assessmentDate,
         assessment_content: body.assessmentContent,
-        score: body.score,
+        score: body.amount,
         result: body.result,
         assessor: body.assessor,
         issues: body.issues,

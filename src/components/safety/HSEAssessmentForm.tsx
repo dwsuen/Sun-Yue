@@ -40,7 +40,7 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
       targetName: '',
       assessmentDate: new Date().toISOString().split('T')[0],
       assessmentContent: '',
-      score: 0,
+      amount: 0,
       result: '合格',
       assessor: '',
       issues: '',
@@ -102,8 +102,8 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="score">得分</Label>
-              <Input type="number" {...register('score', { valueAsNumber: true })} placeholder="0-100" min={0} max={100} />
+              <Label htmlFor="amount">考核金额（元）</Label>
+              <Input type="number" {...register('amount', { valueAsNumber: true })} placeholder="0" min={0} />
             </div>
 
             <div className="space-y-2">
