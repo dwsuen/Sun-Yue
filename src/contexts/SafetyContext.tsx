@@ -8,6 +8,7 @@ import {
   AccidentRecord,
   Project,
   SafetyStatistics,
+  SpecialWorker,
 } from '@/types/safety';
 import {
   safetyHazards as initialHazards,
@@ -15,6 +16,7 @@ import {
   safetyTrainings as initialTrainings,
   accidentRecords as initialAccidents,
   projects as initialProjects,
+  specialWorkers as initialSpecialWorkers,
 } from '@/data/mockData';
 
 interface SafetyContextType {
@@ -23,6 +25,7 @@ interface SafetyContextType {
   checks: SafetyCheck[];
   trainings: SafetyTraining[];
   accidents: AccidentRecord[];
+  specialWorkers: SpecialWorker[];
   statistics: SafetyStatistics;
   
   // 隐患管理
@@ -44,6 +47,11 @@ interface SafetyContextType {
   addAccident: (accident: AccidentRecord) => void;
   updateAccident: (id: string, accident: Partial<AccidentRecord>) => void;
   deleteAccident: (id: string) => void;
+  
+  // 特种作业人员管理
+  addSpecialWorker: (worker: SpecialWorker) => void;
+  updateSpecialWorker: (id: string, worker: Partial<SpecialWorker>) => void;
+  deleteSpecialWorker: (id: string) => void;
 }
 
 const SafetyContext = createContext<SafetyContextType | undefined>(undefined);
@@ -54,6 +62,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
   const [trainings, setTrainings] = useState<SafetyTraining[]>(initialTrainings);
   const [accidents, setAccidents] = useState<AccidentRecord[]>(initialAccidents);
   const [projects] = useState<Project[]>(initialProjects);
+  const [specialWorkers, setSpecialWorkers] = useState<SpecialWorker[]>(initialSpecialWorkers);
 
   // 计算统计数据
   const statistics: SafetyStatistics = {
@@ -68,6 +77,10 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
     totalParticipants: trainings.reduce((sum, t) => sum + t.participants, 0),
     totalAccidents: accidents.length,
     totalCasualties: accidents.reduce((sum, a) => sum + a.casualties + a.injured, 0),
+    totalSpecialWorkers: specialWorkers.length,
+    validCertificates: specialWorkers.filter(w => w.certificateStatus === '有效').length,
+    expiringCertificates: specialWorkers.filter(w => w.certificateStatus === '即将到期').length,
+    expiredCertificates: specialWorkers.filter(w => w.certificateStatus === '已过期').length,
   };
 
   // 隐患管理
@@ -122,6 +135,19 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
     setAccidents(prev => prev.filter(a => a.id !== id));
   };
 
+  // 特种作业人员管理
+  const addSpecialWorker = (worker: SpecialWorker) => {
+    setSpecialWorkers(prev => [worker, ...prev]);
+  };
+
+  const updateSpecialWorker = (id: string, worker: Partial<SpecialWorker>) => {
+    setSpecialWorkers(prev => prev.map(w => w.id === id ? { ...w, ...worker } : w));
+  };
+
+  const deleteSpecialWorker = (id: string) => {
+    setSpecialWorkers(prev => prev.filter(w => w.id !== id));
+  };
+
   return (
     <SafetyContext.Provider
       value={{
@@ -130,6 +156,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
         checks,
         trainings,
         accidents,
+        specialWorkers,
         statistics,
         addHazard,
         updateHazard,
@@ -143,6 +170,9 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
         addAccident,
         updateAccident,
         deleteAccident,
+        addSpecialWorker,
+        updateSpecialWorker,
+        deleteSpecialWorker,
       }}
     >
       {children}

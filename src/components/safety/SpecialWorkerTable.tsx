@@ -1,0 +1,98 @@
+'use client';
+
+import { SpecialWorker } from '@/types/safety';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Pencil, Trash2 } from 'lucide-react';
+
+interface SpecialWorkerTableProps {
+  workers: SpecialWorker[];
+  onEdit: (worker: SpecialWorker) => void;
+  onDelete: (id: string) => void;
+}
+
+const statusColors: Record<string, string> = {
+  '有效': 'bg-green-100 text-green-800',
+  '即将到期': 'bg-yellow-100 text-yellow-800',
+  '已过期': 'bg-red-100 text-red-800',
+  '待复审': 'bg-blue-100 text-blue-800',
+};
+
+const workTypeColors: Record<string, string> = {
+  '电工作业': 'bg-blue-100 text-blue-800',
+  '焊接与热切割作业': 'bg-orange-100 text-orange-800',
+  '高处作业': 'bg-purple-100 text-purple-800',
+  '起重机械作业': 'bg-cyan-100 text-cyan-800',
+  '叉车作业': 'bg-green-100 text-green-800',
+  '压力容器作业': 'bg-red-100 text-red-800',
+  '制冷与空调作业': 'bg-indigo-100 text-indigo-800',
+  '其他': 'bg-gray-100 text-gray-800',
+};
+
+export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerTableProps) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-20">编号</TableHead>
+          <TableHead className="w-20">姓名</TableHead>
+          <TableHead className="w-16">性别</TableHead>
+          <TableHead className="w-28">联系电话</TableHead>
+          <TableHead className="w-28">特种作业类型</TableHead>
+          <TableHead className="w-28">证书编号</TableHead>
+          <TableHead className="w-24">有效期至</TableHead>
+          <TableHead className="w-20">证书状态</TableHead>
+          <TableHead className="w-24">操作</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {workers.map((worker) => (
+          <TableRow key={worker.id}>
+            <TableCell className="font-mono text-sm">{worker.id}</TableCell>
+            <TableCell className="font-medium">{worker.name}</TableCell>
+            <TableCell>{worker.gender}</TableCell>
+            <TableCell>{worker.phone}</TableCell>
+            <TableCell>
+              <Badge className={workTypeColors[worker.workType] || workTypeColors['其他']}>
+                {worker.workType}
+              </Badge>
+            </TableCell>
+            <TableCell className="font-mono text-xs">{worker.certificateNo}</TableCell>
+            <TableCell>{worker.certificateExpiryDate}</TableCell>
+            <TableCell>
+              <Badge className={statusColors[worker.certificateStatus]}>
+                {worker.certificateStatus}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onEdit(worker)}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onDelete(worker.id)}
+                >
+                  <Trash2 className="h-4 w-4 text-red-500" />
+                </Button>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}

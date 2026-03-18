@@ -86,6 +86,39 @@ export interface Project {
   status: '在建' | '竣工' | '停工';
 }
 
+// 特种作业类型
+export type SpecialWorkType = 
+  | '电工作业' 
+  | '焊接与热切割作业' 
+  | '高处作业' 
+  | '起重机械作业' 
+  | '叉车作业' 
+  | '压力容器作业' 
+  | '制冷与空调作业' 
+  | '其他';
+
+// 证书状态
+export type CertificateStatus = '有效' | '即将到期' | '已过期' | '待复审';
+
+// 特种作业人员
+export interface SpecialWorker {
+  id: string;
+  projectName: string;
+  name: string;
+  gender: '男' | '女';
+  idCard: string; // 身份证号
+  phone: string;
+  workType: SpecialWorkType; // 特种作业类型
+  certificateNo: string; // 证书编号
+  certificateIssueDate: string; // 发证日期
+  certificateExpiryDate: string; // 有效期至
+  certificateStatus: CertificateStatus; // 证书状态
+  workUnit: string; // 所属单位
+  workYears: number; // 从业年限
+  photo?: string; // 照片
+  remark?: string; // 备注
+}
+
 // 统计数据类型
 export interface SafetyStatistics {
   totalHazards: number;
@@ -97,4 +130,8 @@ export interface SafetyStatistics {
   totalParticipants: number;
   totalAccidents: number;
   totalCasualties: number;
+  totalSpecialWorkers: number;
+  validCertificates: number;
+  expiringCertificates: number;
+  expiredCertificates: number;
 }

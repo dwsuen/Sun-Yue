@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SafetyStatistics } from '@/types/safety';
-import { AlertTriangle, CheckCircle, ClipboardCheck, Users, AlertCircle, BarChart3 } from 'lucide-react';
+import { AlertTriangle, CheckCircle, ClipboardCheck, Users, AlertCircle, BarChart3, IdCard, Clock } from 'lucide-react';
 
 interface StatsCardsProps {
   statistics: SafetyStatistics;
@@ -54,24 +54,40 @@ export function StatsCards({ statistics }: StatsCardsProps) {
       bgColor: 'bg-orange-50',
       subText: `${statistics.totalCasualties}人伤亡`,
     },
+    {
+      title: '特种作业人员',
+      value: statistics.totalSpecialWorkers || 0,
+      icon: IdCard,
+      color: 'text-cyan-600',
+      bgColor: 'bg-cyan-50',
+      subText: `${statistics.validCertificates || 0}人证书有效`,
+    },
+    {
+      title: '证书即将到期',
+      value: statistics.expiringCertificates || 0,
+      icon: Clock,
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-50',
+      subText: `${statistics.expiredCertificates || 0}人证书已过期`,
+    },
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
       {stats.map((stat) => (
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
+            <CardTitle className="text-xs font-medium text-gray-600">
               {stat.title}
             </CardTitle>
-            <div className={`p-2 rounded-lg ${stat.bgColor}`}>
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
+            <div className={`p-1.5 rounded-lg ${stat.bgColor}`}>
+              <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
             </div>
           </CardHeader>
-          <CardContent>
-            <div className={`text-2xl font-bold ${stat.color}`}>{stat.value}</div>
+          <CardContent className="pt-0">
+            <div className={`text-xl font-bold ${stat.color}`}>{stat.value}</div>
             {stat.subText && (
-              <p className="text-xs text-gray-500 mt-1">{stat.subText}</p>
+              <p className="text-xs text-gray-500 mt-0.5">{stat.subText}</p>
             )}
           </CardContent>
         </Card>

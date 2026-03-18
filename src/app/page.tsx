@@ -7,16 +7,18 @@ import { SafetyCharts } from '@/components/safety/SafetyCharts';
 import { HazardTable } from '@/components/safety/HazardTable';
 import { CheckTable } from '@/components/safety/CheckTable';
 import { TrainingTable } from '@/components/safety/TrainingTable';
+import { SpecialWorkerTable } from '@/components/safety/SpecialWorkerTable';
 import { HazardForm } from '@/components/safety/HazardForm';
 import { CheckForm } from '@/components/safety/CheckForm';
 import { TrainingForm } from '@/components/safety/TrainingForm';
+import { SpecialWorkerForm } from '@/components/safety/SpecialWorkerForm';
 import { DailyCheckForm } from '@/components/safety/DailyCheckForm';
 import { DailyCheckStats } from '@/components/safety/DailyCheckStats';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus } from 'lucide-react';
-import { SafetyHazard, SafetyCheck, SafetyTraining } from '@/types/safety';
+import { SafetyHazard, SafetyCheck, SafetyTraining, SpecialWorker } from '@/types/safety';
 import { ClassificationResult } from '@/components/safety/DailyCheckForm';
 
 interface DailyCheckItem {
@@ -33,6 +35,7 @@ function SafetyManagementApp() {
     checks,
     trainings,
     accidents,
+    specialWorkers,
     statistics,
     addHazard,
     updateHazard,
@@ -43,19 +46,25 @@ function SafetyManagementApp() {
     addTraining,
     updateTraining,
     deleteTraining,
+    addSpecialWorker,
+    updateSpecialWorker,
+    deleteSpecialWorker,
   } = useSafety();
 
   const [hazardFormOpen, setHazardFormOpen] = useState(false);
   const [checkFormOpen, setCheckFormOpen] = useState(false);
   const [trainingFormOpen, setTrainingFormOpen] = useState(false);
+  const [specialWorkerFormOpen, setSpecialWorkerFormOpen] = useState(false);
   const [editingHazard, setEditingHazard] = useState<SafetyHazard | undefined>();
   const [editingCheck, setEditingCheck] = useState<SafetyCheck | undefined>();
   const [editingTraining, setEditingTraining] = useState<SafetyTraining | undefined>();
+  const [editingSpecialWorker, setEditingSpecialWorker] = useState<SpecialWorker | undefined>();
   
   // 每日检查数据
   const [dailyCheckItems, setDailyCheckItems] = useState<DailyCheckItem[]>([]);
 
   const projectNames = projects.map(p => p.name);
+  const currentProject = projects[0]?.name || '';
 
   const handleEditHazard = (hazard: SafetyHazard) => {
     setEditingHazard(hazard);
@@ -117,6 +126,26 @@ function SafetyManagementApp() {
     setEditingTraining(undefined);
   };
 
+  const handleEditSpecialWorker = (worker: SpecialWorker) => {
+    setEditingSpecialWorker(worker);
+    setSpecialWorkerFormOpen(true);
+  };
+
+  const handleDeleteSpecialWorker = (id: string) => {
+    if (confirm('确定要删除这条人员记录吗？')) {
+      deleteSpecialWorker(id);
+    }
+  };
+
+  const handleSaveSpecialWorker = (worker: SpecialWorker) => {
+    if (editingSpecialWorker) {
+      updateSpecialWorker(worker.id, worker);
+    } else {
+      addSpecialWorker(worker);
+    }
+    setEditingSpecialWorker(undefined);
+  };
+
   // 处理每日检查分类结果
   const handleDailyCheckClassified = useCallback((problem: string, result: ClassificationResult) => {
     const newItem: DailyCheckItem = {
@@ -139,7 +168,7 @@ function SafetyManagementApp() {
                 施工项目安全管理数据统计
               </h1>
               <p className="text-sm text-gray-500 mt-1">
-                安全隐患、检查、培训、事故全面管理
+                安全隐患、检查、培训、特种作业人员全面管理
               </p>
             </div>
           </div>
@@ -165,11 +194,12 @@ function SafetyManagementApp() {
 
         {/* 数据管理标签页 */}
         <Tabs defaultValue="daily-check" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 max-w-lg">
+          <TabsList className="grid w-full grid-cols-5 max-w-2xl">
             <TabsTrigger value="daily-check">每日检查</TabsTrigger>
             <TabsTrigger value="hazards">安全隐患</TabsTrigger>
             <TabsTrigger value="checks">安全检查</TabsTrigger>
             <TabsTrigger value="trainings">安全培训</TabsTrigger>
+            <TabsTrigger value="special-workers">特种作业人员</TabsTrigger>
           </TabsList>
 
           {/* 每日检查 */}
@@ -267,6 +297,33 @@ function SafetyManagementApp() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* 特种作业人员管理 */}
+          <TabsContent value="special-workers">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>特种作业人员管理</CardTitle>
+                  <Button
+                    onClick={() => {
+                      setEditingSpecialWorker(undefined);
+                      setSpecialWorkerFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    添加人员
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <SpecialWorkerTable
+                  workers={specialWorkers}
+                  onEdit={handleEditSpecialWorker}
+                  onDelete={handleDeleteSpecialWorker}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
 
@@ -302,6 +359,17 @@ function SafetyManagementApp() {
         onSubmit={handleSaveTraining}
         initialData={editingTraining}
         projects={projectNames}
+      />
+
+      <SpecialWorkerForm
+        open={specialWorkerFormOpen}
+        onClose={() => {
+          setSpecialWorkerFormOpen(false);
+          setEditingSpecialWorker(undefined);
+        }}
+        onSubmit={handleSaveSpecialWorker}
+        initialData={editingSpecialWorker}
+        projectName={currentProject}
       />
     </div>
   );
