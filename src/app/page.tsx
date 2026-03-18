@@ -167,7 +167,7 @@ function SafetyManagementApp() {
               <img 
                 src="/zhongshiyou.png" 
                 alt="中石油" 
-                className="h-12 w-auto object-contain"
+                className="h-16 w-auto object-contain"
               />
               <div>
                 <h1 className="text-xl font-bold text-gray-900">
