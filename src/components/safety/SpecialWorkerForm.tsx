@@ -1,6 +1,7 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
+import { useState, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { SpecialWorker, SpecialWorkType, CertificateStatus } from '@/types/safety';
+import { Upload, X, Loader2, FileImage } from 'lucide-react';
 
 interface SpecialWorkerFormProps {
   open: boolean;
@@ -57,19 +59,83 @@ export function SpecialWorkerForm({ open, onClose, onSubmit, initialData, projec
       certificateStatus: '有效',
       workUnit: '',
       workYears: 0,
+      certificateImage: '',
+      certificateImageUrl: '',
       remark: '',
     },
   });
 
+  const [uploading, setUploading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(initialData?.certificateImageUrl || null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const handleFormSubmit = (data: SpecialWorker) => {
     onSubmit(data);
     reset();
+    setPreviewUrl(null);
     onClose();
   };
 
   const handleClose = () => {
     reset();
+    setPreviewUrl(null);
     onClose();
+  };
+
+  // 处理证书上传
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // 验证文件类型
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      alert('只支持上传 JPG、PNG、GIF、WebP 格式的图片');
+      return;
+    }
+
+    // 验证文件大小（最大 5MB）
+    if (file.size > 5 * 1024 * 1024) {
+      alert('文件大小不能超过 5MB');
+      return;
+    }
+
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/upload-certificate', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setValue('certificateImage', result.data.key);
+        setValue('certificateImageUrl', result.data.url);
+        setPreviewUrl(result.data.url);
+      } else {
+        alert(result.error || '上传失败');
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      alert('上传失败，请稍后重试');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // 删除证书图片
+  const handleRemoveImage = () => {
+    setValue('certificateImage', '');
+    setValue('certificateImageUrl', '');
+    setPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   return (
@@ -184,6 +250,58 @@ export function SpecialWorkerForm({ open, onClose, onSubmit, initialData, projec
             <div className="space-y-2">
               <Label htmlFor="certificateExpiryDate">有效期至</Label>
               <Input type="date" {...register('certificateExpiryDate')} />
+            </div>
+          </div>
+
+          {/* 证书上传区域 */}
+          <div className="space-y-2">
+            <Label>特种作业证书</Label>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+              {previewUrl ? (
+                <div className="relative">
+                  <img 
+                    src={previewUrl} 
+                    alt="证书预览" 
+                    className="max-h-48 mx-auto rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="certificate-upload"
+                    disabled={uploading}
+                  />
+                  <label
+                    htmlFor="certificate-upload"
+                    className={`cursor-pointer ${uploading ? 'opacity-50' : ''}`}
+                  >
+                    {uploading ? (
+                      <div className="flex flex-col items-center">
+                        <Loader2 className="h-12 w-12 text-gray-400 animate-spin" />
+                        <p className="mt-2 text-sm text-gray-500">上传中...</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center">
+                        <Upload className="h-12 w-12 text-gray-400" />
+                        <p className="mt-2 text-sm text-gray-500">点击上传证书图片</p>
+                        <p className="text-xs text-gray-400 mt-1">支持 JPG、PNG、GIF、WebP，最大 5MB</p>
+                      </div>
+                    )}
+                  </label>
+                </div>
+              )}
             </div>
           </div>
 

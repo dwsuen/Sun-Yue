@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { SpecialWorker } from '@/types/safety';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Pencil, Trash2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Pencil, Trash2, FileImage, ExternalLink } from 'lucide-react';
 
 interface SpecialWorkerTableProps {
   workers: SpecialWorker[];
@@ -38,61 +45,119 @@ const workTypeColors: Record<string, string> = {
 };
 
 export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerTableProps) {
+  const [selectedCertificate, setSelectedCertificate] = useState<string | null>(null);
+  const [selectedWorkerName, setSelectedWorkerName] = useState<string>('');
+
+  const handleViewCertificate = (worker: SpecialWorker) => {
+    if (worker.certificateImageUrl) {
+      setSelectedCertificate(worker.certificateImageUrl);
+      setSelectedWorkerName(worker.name);
+    }
+  };
+
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-20">编号</TableHead>
-          <TableHead className="w-20">姓名</TableHead>
-          <TableHead className="w-16">性别</TableHead>
-          <TableHead className="w-28">联系电话</TableHead>
-          <TableHead className="w-28">特种作业类型</TableHead>
-          <TableHead className="w-28">证书编号</TableHead>
-          <TableHead className="w-24">有效期至</TableHead>
-          <TableHead className="w-20">证书状态</TableHead>
-          <TableHead className="w-24">操作</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {workers.map((worker) => (
-          <TableRow key={worker.id}>
-            <TableCell className="font-mono text-sm">{worker.id}</TableCell>
-            <TableCell className="font-medium">{worker.name}</TableCell>
-            <TableCell>{worker.gender}</TableCell>
-            <TableCell>{worker.phone}</TableCell>
-            <TableCell>
-              <Badge className={workTypeColors[worker.workType] || workTypeColors['其他']}>
-                {worker.workType}
-              </Badge>
-            </TableCell>
-            <TableCell className="font-mono text-xs">{worker.certificateNo}</TableCell>
-            <TableCell>{worker.certificateExpiryDate}</TableCell>
-            <TableCell>
-              <Badge className={statusColors[worker.certificateStatus]}>
-                {worker.certificateStatus}
-              </Badge>
-            </TableCell>
-            <TableCell>
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onEdit(worker)}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => onDelete(worker.id)}
-                >
-                  <Trash2 className="h-4 w-4 text-red-500" />
-                </Button>
-              </div>
-            </TableCell>
+    <>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-20">编号</TableHead>
+            <TableHead className="w-20">姓名</TableHead>
+            <TableHead className="w-16">性别</TableHead>
+            <TableHead className="w-28">联系电话</TableHead>
+            <TableHead className="w-28">特种作业类型</TableHead>
+            <TableHead className="w-28">证书编号</TableHead>
+            <TableHead className="w-24">有效期至</TableHead>
+            <TableHead className="w-20">证书状态</TableHead>
+            <TableHead className="w-20">证书</TableHead>
+            <TableHead className="w-24">操作</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {workers.map((worker) => (
+            <TableRow key={worker.id}>
+              <TableCell className="font-mono text-sm">{worker.id}</TableCell>
+              <TableCell className="font-medium">{worker.name}</TableCell>
+              <TableCell>{worker.gender}</TableCell>
+              <TableCell>{worker.phone}</TableCell>
+              <TableCell>
+                <Badge className={workTypeColors[worker.workType] || workTypeColors['其他']}>
+                  {worker.workType}
+                </Badge>
+              </TableCell>
+              <TableCell className="font-mono text-xs">{worker.certificateNo}</TableCell>
+              <TableCell>{worker.certificateExpiryDate}</TableCell>
+              <TableCell>
+                <Badge className={statusColors[worker.certificateStatus]}>
+                  {worker.certificateStatus}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                {worker.certificateImageUrl ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleViewCertificate(worker)}
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    <FileImage className="h-4 w-4 mr-1" />
+                    查看
+                  </Button>
+                ) : (
+                  <span className="text-xs text-gray-400">未上传</span>
+                )}
+              </TableCell>
+              <TableCell>
+                <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onEdit(worker)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onDelete(worker.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      {/* 证书查看弹窗 */}
+      <Dialog open={!!selectedCertificate} onOpenChange={() => setSelectedCertificate(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>{selectedWorkerName} - 特种作业证书</span>
+              {selectedCertificate && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => window.open(selectedCertificate, '_blank')}
+                >
+                  <ExternalLink className="h-4 w-4 mr-1" />
+                  新窗口打开
+                </Button>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedCertificate && (
+            <div className="flex justify-center">
+              <img 
+                src={selectedCertificate} 
+                alt="特种作业证书" 
+                className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-lg"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -116,6 +116,8 @@ export interface SpecialWorker {
   workUnit: string; // 所属单位
   workYears: number; // 从业年限
   photo?: string; // 照片
+  certificateImage?: string; // 证书图片存储key
+  certificateImageUrl?: string; // 证书图片访问URL
   remark?: string; // 备注
 }
 
