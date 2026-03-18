@@ -1,35 +1,276 @@
-import type { Metadata } from 'next';
-import Image from 'next/image';
+'use client';
 
-export const metadata: Metadata = {
-  title: '扣子编程 - AI 开发伙伴',
-  description: '扣子编程，你的 AI 开发伙伴已就位',
-};
+import { useState } from 'react';
+import { SafetyProvider, useSafety } from '@/contexts/SafetyContext';
+import { StatsCards } from '@/components/safety/StatsCards';
+import { SafetyCharts } from '@/components/safety/SafetyCharts';
+import { HazardTable } from '@/components/safety/HazardTable';
+import { CheckTable } from '@/components/safety/CheckTable';
+import { TrainingTable } from '@/components/safety/TrainingTable';
+import { HazardForm } from '@/components/safety/HazardForm';
+import { CheckForm } from '@/components/safety/CheckForm';
+import { TrainingForm } from '@/components/safety/TrainingForm';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Plus } from 'lucide-react';
+import { SafetyHazard, SafetyCheck, SafetyTraining } from '@/types/safety';
 
-export default function Home() {
+function SafetyManagementApp() {
+  const {
+    projects,
+    hazards,
+    checks,
+    trainings,
+    accidents,
+    statistics,
+    addHazard,
+    updateHazard,
+    deleteHazard,
+    addCheck,
+    updateCheck,
+    deleteCheck,
+    addTraining,
+    updateTraining,
+    deleteTraining,
+  } = useSafety();
+
+  const [hazardFormOpen, setHazardFormOpen] = useState(false);
+  const [checkFormOpen, setCheckFormOpen] = useState(false);
+  const [trainingFormOpen, setTrainingFormOpen] = useState(false);
+  const [editingHazard, setEditingHazard] = useState<SafetyHazard | undefined>();
+  const [editingCheck, setEditingCheck] = useState<SafetyCheck | undefined>();
+  const [editingTraining, setEditingTraining] = useState<SafetyTraining | undefined>();
+
+  const projectNames = projects.map(p => p.name);
+
+  const handleEditHazard = (hazard: SafetyHazard) => {
+    setEditingHazard(hazard);
+    setHazardFormOpen(true);
+  };
+
+  const handleDeleteHazard = (id: string) => {
+    if (confirm('确定要删除这条隐患记录吗？')) {
+      deleteHazard(id);
+    }
+  };
+
+  const handleSaveHazard = (hazard: SafetyHazard) => {
+    if (editingHazard) {
+      updateHazard(hazard.id, hazard);
+    } else {
+      addHazard(hazard);
+    }
+    setEditingHazard(undefined);
+  };
+
+  const handleEditCheck = (check: SafetyCheck) => {
+    setEditingCheck(check);
+    setCheckFormOpen(true);
+  };
+
+  const handleDeleteCheck = (id: string) => {
+    if (confirm('确定要删除这条检查记录吗？')) {
+      deleteCheck(id);
+    }
+  };
+
+  const handleSaveCheck = (check: SafetyCheck) => {
+    if (editingCheck) {
+      updateCheck(check.id, check);
+    } else {
+      addCheck(check);
+    }
+    setEditingCheck(undefined);
+  };
+
+  const handleEditTraining = (training: SafetyTraining) => {
+    setEditingTraining(training);
+    setTrainingFormOpen(true);
+  };
+
+  const handleDeleteTraining = (id: string) => {
+    if (confirm('确定要删除这条培训记录吗？')) {
+      deleteTraining(id);
+    }
+  };
+
+  const handleSaveTraining = (training: SafetyTraining) => {
+    if (editingTraining) {
+      updateTraining(training.id, training);
+    } else {
+      addTraining(training);
+    }
+    setEditingTraining(undefined);
+  };
+
   return (
-    <div className="flex h-full items-center justify-center bg-background text-foreground transition-colors duration-300 dark:bg-background dark:text-foreground overflow-hidden min-h-screen">
-      {/* 主容器 */}
-      <main className="flex w-full h-full max-w-3xl flex-col items-center justify-center px-16 py-32 sm:items-center">
-        <div className="flex flex-col items-center justify-between gap-4">
-           <Image
-            src="https://lf-coze-web-cdn.coze.cn/obj/eden-cn/lm-lgvj/ljhwZthlaukjlkulzlp/coze-coding/icon/coze-coding.gif"
-            alt="扣子编程 Logo"
-            width={156}
-            height={130}
-          />
-          <div>
-            <div className="flex flex-col items-center gap-2 text-center sm:items-center sm:text-center">
-              <h1 className="max-w-xl text-base font-semibold leading-tight tracking-tight text-foreground dark:text-foreground">
-                应用开发中
+    <div className="min-h-screen bg-gray-50">
+      {/* 头部 */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                施工项目安全管理数据统计
               </h1>
-              <p className="max-w-2xl text-sm leading-8 text-muted-foreground dark:text-muted-foreground">
-                请稍后，页面即将呈现
+              <p className="text-sm text-gray-500 mt-1">
+                安全隐患、检查、培训、事故全面管理
               </p>
             </div>
           </div>
         </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* 统计卡片 */}
+        <div className="mb-6">
+          <StatsCards statistics={statistics} />
+        </div>
+
+        {/* 图表展示 */}
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">数据可视化</h2>
+          <SafetyCharts
+            hazards={hazards}
+            checks={checks}
+            trainings={trainings}
+            accidents={accidents}
+          />
+        </div>
+
+        {/* 数据管理标签页 */}
+        <Tabs defaultValue="hazards" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3 max-w-md">
+            <TabsTrigger value="hazards">安全隐患</TabsTrigger>
+            <TabsTrigger value="checks">安全检查</TabsTrigger>
+            <TabsTrigger value="trainings">安全培训</TabsTrigger>
+          </TabsList>
+
+          {/* 隐患管理 */}
+          <TabsContent value="hazards">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>安全隐患记录</CardTitle>
+                  <Button
+                    onClick={() => {
+                      setEditingHazard(undefined);
+                      setHazardFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    添加隐患
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <HazardTable
+                  hazards={hazards}
+                  onEdit={handleEditHazard}
+                  onDelete={handleDeleteHazard}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* 检查管理 */}
+          <TabsContent value="checks">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>安全检查记录</CardTitle>
+                  <Button
+                    onClick={() => {
+                      setEditingCheck(undefined);
+                      setCheckFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    添加检查
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <CheckTable
+                  checks={checks}
+                  onEdit={handleEditCheck}
+                  onDelete={handleDeleteCheck}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* 培训管理 */}
+          <TabsContent value="trainings">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>安全培训记录</CardTitle>
+                  <Button
+                    onClick={() => {
+                      setEditingTraining(undefined);
+                      setTrainingFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    添加培训
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <TrainingTable
+                  trainings={trainings}
+                  onEdit={handleEditTraining}
+                  onDelete={handleDeleteTraining}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </main>
+
+      {/* 表单对话框 */}
+      <HazardForm
+        open={hazardFormOpen}
+        onClose={() => {
+          setHazardFormOpen(false);
+          setEditingHazard(undefined);
+        }}
+        onSubmit={handleSaveHazard}
+        initialData={editingHazard}
+        projects={projectNames}
+      />
+
+      <CheckForm
+        open={checkFormOpen}
+        onClose={() => {
+          setCheckFormOpen(false);
+          setEditingCheck(undefined);
+        }}
+        onSubmit={handleSaveCheck}
+        initialData={editingCheck}
+        projects={projectNames}
+      />
+
+      <TrainingForm
+        open={trainingFormOpen}
+        onClose={() => {
+          setTrainingFormOpen(false);
+          setEditingTraining(undefined);
+        }}
+        onSubmit={handleSaveTraining}
+        initialData={editingTraining}
+        projects={projectNames}
+      />
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <SafetyProvider>
+      <SafetyManagementApp />
+    </SafetyProvider>
   );
 }
