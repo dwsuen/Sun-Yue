@@ -164,9 +164,6 @@ export interface SpecialWorker {
 // HSE考核类型
 export type HSEAssessmentType = '日常考核' | '月度考核' | '季度考核' | '年度考核' | '专项考核';
 
-// HSE考核对象类型
-export type HSEAssessmentTarget = '施工单位' | '监理单位' | '分包单位' | '个人';
-
 // HSE考核结果
 export type HSEAssessmentResult = '优秀' | '合格' | '基本合格' | '不合格';
 
@@ -175,7 +172,6 @@ export interface HSEAssessment {
   id: string;
   assessmentNo: string; // 考核编号
   assessmentType: HSEAssessmentType; // 考核类型
-  targetType: HSEAssessmentTarget; // 考核对象类型
   targetName: string; // 考核对象名称（单位或个人）
   assessmentDate: string; // 考核日期
   assessmentContent: string; // 考核内容

@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { HSEAssessment, HSEAssessmentType, HSEAssessmentTarget, HSEAssessmentResult } from '@/types/safety';
+import { HSEAssessment, HSEAssessmentType, HSEAssessmentResult } from '@/types/safety';
 
 interface HSEAssessmentFormProps {
   open: boolean;
@@ -28,7 +28,6 @@ interface HSEAssessmentFormProps {
 }
 
 const assessmentTypes: HSEAssessmentType[] = ['日常考核', '月度考核', '季度考核', '年度考核', '专项考核'];
-const targetTypes: HSEAssessmentTarget[] = ['施工单位', '监理单位', '分包单位', '个人'];
 const assessmentResults: HSEAssessmentResult[] = ['优秀', '合格', '基本合格', '不合格'];
 const rectificationStatuses = ['待整改', '整改中', '已整改'];
 
@@ -38,7 +37,6 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
       id: '',
       assessmentNo: '',
       assessmentType: '日常考核',
-      targetType: '施工单位',
       targetName: '',
       assessmentDate: new Date().toISOString().split('T')[0],
       assessmentContent: '',
@@ -71,7 +69,7 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
           <DialogTitle>{initialData ? '编辑考核记录' : '添加考核记录'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="assessmentType">考核类型 *</Label>
               <Select
@@ -92,26 +90,7 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="targetType">考核对象类型 *</Label>
-              <Select
-                value={watch('targetType')}
-                onValueChange={(value: HSEAssessmentTarget) => setValue('targetType', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="选择对象类型" />
-                </SelectTrigger>
-                <SelectContent>
-                  {targetTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="targetName">考核对象名称 *</Label>
+              <Label htmlFor="targetName">考核对象 *</Label>
               <Input {...register('targetName')} placeholder="单位或个人名称" />
             </div>
           </div>

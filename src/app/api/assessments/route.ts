@@ -27,7 +27,6 @@ export async function GET(request: NextRequest) {
       id: item.id,
       assessmentNo: item.assessment_no,
       assessmentType: item.assessment_type,
-      targetType: item.target_type,
       targetName: item.target_name,
       assessmentDate: item.assessment_date,
       assessmentContent: item.assessment_content,
@@ -62,7 +61,6 @@ export async function POST(request: NextRequest) {
       .insert({
         assessment_no: assessmentNo,
         assessment_type: body.assessmentType,
-        target_type: body.targetType,
         target_name: body.targetName,
         assessment_date: body.assessmentDate,
         assessment_content: body.assessmentContent,
@@ -87,7 +85,6 @@ export async function POST(request: NextRequest) {
         id: data.id,
         assessmentNo: data.assessment_no,
         assessmentType: data.assessment_type,
-        targetType: data.target_type,
         targetName: data.target_name,
         assessmentDate: data.assessment_date,
         assessmentContent: data.assessment_content,
@@ -117,7 +114,6 @@ export async function PUT(request: NextRequest) {
       .from('hse_assessments')
       .update({
         assessment_type: body.assessmentType,
-        target_type: body.targetType,
         target_name: body.targetName,
         assessment_date: body.assessmentDate,
         assessment_content: body.assessmentContent,
@@ -144,7 +140,6 @@ export async function PUT(request: NextRequest) {
         id: data.id,
         assessmentNo: data.assessment_no,
         assessmentType: data.assessment_type,
-        targetType: data.target_type,
         targetName: data.target_name,
         assessmentDate: data.assessment_date,
         assessmentContent: data.assessment_content,

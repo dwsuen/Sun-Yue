@@ -27,13 +27,6 @@ const typeColors: Record<string, string> = {
   '专项考核': 'bg-red-100 text-red-800',
 };
 
-const targetColors: Record<string, string> = {
-  '施工单位': 'bg-cyan-100 text-cyan-800',
-  '监理单位': 'bg-indigo-100 text-indigo-800',
-  '分包单位': 'bg-amber-100 text-amber-800',
-  '个人': 'bg-gray-100 text-gray-800',
-};
-
 const resultColors: Record<string, string> = {
   '优秀': 'bg-green-100 text-green-800',
   '合格': 'bg-blue-100 text-blue-800',
@@ -49,7 +42,6 @@ export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessm
           <TableHead className="w-16">序号</TableHead>
           <TableHead className="w-32">考核编号</TableHead>
           <TableHead className="w-24">考核类型</TableHead>
-          <TableHead className="w-24">考核对象类型</TableHead>
           <TableHead className="w-32">考核对象</TableHead>
           <TableHead className="w-24">考核日期</TableHead>
           <TableHead className="w-20">得分</TableHead>
@@ -66,11 +58,6 @@ export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessm
             <TableCell>
               <Badge className={typeColors[assessment.assessmentType] || 'bg-gray-100 text-gray-800'}>
                 {assessment.assessmentType}
-              </Badge>
-            </TableCell>
-            <TableCell>
-              <Badge className={targetColors[assessment.targetType] || 'bg-gray-100 text-gray-800'}>
-                {assessment.targetType}
               </Badge>
             </TableCell>
             <TableCell>{assessment.targetName}</TableCell>
