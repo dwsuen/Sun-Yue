@@ -167,3 +167,32 @@ export const workPermits = pgTable(
     index("permits_type_idx").on(table.permitType),
   ]
 );
+
+// HSE考核表
+export const hseAssessments = pgTable(
+  "hse_assessments",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+    assessmentNo: varchar("assessment_no", { length: 50 }).notNull(),
+    assessmentType: varchar("assessment_type", { length: 50 }).notNull(),
+    targetType: varchar("target_type", { length: 50 }).notNull(),
+    targetName: varchar("target_name", { length: 255 }).notNull(),
+    assessmentDate: varchar("assessment_date", { length: 20 }),
+    assessmentContent: text("assessment_content").notNull(),
+    score: integer("score").default(0),
+    result: varchar("result", { length: 20 }).default('合格'),
+    assessor: varchar("assessor", { length: 100 }),
+    issues: text("issues"),
+    rectificationRequire: text("rectification_require"),
+    rectificationDeadline: varchar("rectification_deadline", { length: 20 }),
+    rectificationStatus: varchar("rectification_status", { length: 20 }),
+    remark: text("remark"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("assessments_result_idx").on(table.result),
+    index("assessments_type_idx").on(table.assessmentType),
+    index("assessments_target_idx").on(table.targetType),
+  ]
+);

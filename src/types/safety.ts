@@ -161,6 +161,34 @@ export interface SpecialWorker {
   remark?: string; // 备注
 }
 
+// HSE考核类型
+export type HSEAssessmentType = '日常考核' | '月度考核' | '季度考核' | '年度考核' | '专项考核';
+
+// HSE考核对象类型
+export type HSEAssessmentTarget = '施工单位' | '监理单位' | '分包单位' | '个人';
+
+// HSE考核结果
+export type HSEAssessmentResult = '优秀' | '合格' | '基本合格' | '不合格';
+
+// HSE考核记录
+export interface HSEAssessment {
+  id: string;
+  assessmentNo: string; // 考核编号
+  assessmentType: HSEAssessmentType; // 考核类型
+  targetType: HSEAssessmentTarget; // 考核对象类型
+  targetName: string; // 考核对象名称（单位或个人）
+  assessmentDate: string; // 考核日期
+  assessmentContent: string; // 考核内容
+  score: number; // 得分
+  result: HSEAssessmentResult; // 考核结果
+  assessor: string; // 考核人
+  issues?: string; // 存在问题
+  rectificationRequire?: string; // 整改要求
+  rectificationDeadline?: string; // 整改期限
+  rectificationStatus?: '待整改' | '整改中' | '已整改'; // 整改状态
+  remark?: string; // 备注
+}
+
 // 统计数据类型
 export interface SafetyStatistics {
   totalHazards: number;

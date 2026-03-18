@@ -10,6 +10,7 @@ import {
   SafetyStatistics,
   SpecialWorker,
   WorkPermit,
+  HSEAssessment,
 } from '@/types/safety';
 
 interface SafetyContextType {
@@ -20,6 +21,7 @@ interface SafetyContextType {
   accidents: AccidentRecord[];
   specialWorkers: SpecialWorker[];
   workPermits: WorkPermit[];
+  hseAssessments: HSEAssessment[];
   statistics: SafetyStatistics;
   loading: boolean;
   
@@ -55,6 +57,11 @@ interface SafetyContextType {
   addWorkPermit: (permit: Omit<WorkPermit, 'id' | 'permitNo'>) => Promise<void>;
   updateWorkPermit: (id: string, permit: Partial<WorkPermit>) => Promise<void>;
   deleteWorkPermit: (id: string) => Promise<void>;
+  
+  // HSE考核管理
+  addHSEAssessment: (assessment: Omit<HSEAssessment, 'id' | 'assessmentNo'>) => Promise<void>;
+  updateHSEAssessment: (id: string, assessment: Partial<HSEAssessment>) => Promise<void>;
+  deleteHSEAssessment: (id: string) => Promise<void>;
 }
 
 const SafetyContext = createContext<SafetyContextType | undefined>(undefined);
@@ -79,6 +86,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
   const [projects] = useState<Project[]>([defaultProject]);
   const [specialWorkers, setSpecialWorkers] = useState<SpecialWorker[]>([]);
   const [workPermits, setWorkPermits] = useState<WorkPermit[]>([]);
+  const [hseAssessments, setHSEAssessments] = useState<HSEAssessment[]>([]);
   const [loading, setLoading] = useState(true);
 
   // 从数据库加载数据
@@ -86,20 +94,22 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       // 并行获取所有数据
-      const [hazardsRes, checksRes, trainingsRes, workersRes, permitsRes] = await Promise.all([
+      const [hazardsRes, checksRes, trainingsRes, workersRes, permitsRes, assessmentsRes] = await Promise.all([
         fetch('/api/hazards'),
         fetch('/api/checks'),
         fetch('/api/trainings'),
         fetch('/api/workers'),
         fetch('/api/permits'),
+        fetch('/api/assessments'),
       ]);
 
-      const [hazardsData, checksData, trainingsData, workersData, permitsData] = await Promise.all([
+      const [hazardsData, checksData, trainingsData, workersData, permitsData, assessmentsData] = await Promise.all([
         hazardsRes.json(),
         checksRes.json(),
         trainingsRes.json(),
         workersRes.json(),
         permitsRes.json(),
+        assessmentsRes.json(),
       ]);
 
       if (hazardsData.data) setHazards(hazardsData.data);
@@ -107,6 +117,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
       if (trainingsData.data) setTrainings(trainingsData.data);
       if (workersData.data) setSpecialWorkers(workersData.data);
       if (permitsData.data) setWorkPermits(permitsData.data);
+      if (assessmentsData.data) setHSEAssessments(assessmentsData.data);
     } catch (error) {
       console.error('加载数据失败:', error);
     } finally {
@@ -301,6 +312,36 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
     setWorkPermits(prev => prev.filter(p => p.id !== id));
   };
 
+  // HSE考核管理
+  const addHSEAssessment = async (assessment: Omit<HSEAssessment, 'id' | 'assessmentNo'>) => {
+    const res = await fetch('/api/assessments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(assessment),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setHSEAssessments(prev => [data.data, ...prev]);
+    }
+  };
+
+  const updateHSEAssessment = async (id: string, assessment: Partial<HSEAssessment>) => {
+    const res = await fetch('/api/assessments', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, ...assessment }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setHSEAssessments(prev => prev.map(a => a.id === id ? data.data : a));
+    }
+  };
+
+  const deleteHSEAssessment = async (id: string) => {
+    await fetch(`/api/assessments?id=${id}`, { method: 'DELETE' });
+    setHSEAssessments(prev => prev.filter(a => a.id !== id));
+  };
+
   return (
     <SafetyContext.Provider value={{
       projects,
@@ -310,6 +351,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
       accidents,
       specialWorkers,
       workPermits,
+      hseAssessments,
       statistics,
       loading,
       refreshData,
@@ -331,6 +373,9 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
       addWorkPermit,
       updateWorkPermit,
       deleteWorkPermit,
+      addHSEAssessment,
+      updateHSEAssessment,
+      deleteHSEAssessment,
     }}>
       {children}
     </SafetyContext.Provider>

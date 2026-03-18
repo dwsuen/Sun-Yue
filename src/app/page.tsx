@@ -16,11 +16,13 @@ import { DailyCheckForm } from '@/components/safety/DailyCheckForm';
 import { DailyCheckStats } from '@/components/safety/DailyCheckStats';
 import { WorkPermitTable } from '@/components/safety/WorkPermitTable';
 import { WorkPermitForm } from '@/components/safety/WorkPermitForm';
+import { HSEAssessmentTable } from '@/components/safety/HSEAssessmentTable';
+import { HSEAssessmentForm } from '@/components/safety/HSEAssessmentForm';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus } from 'lucide-react';
-import { SafetyHazard, SafetyCheck, SafetyTraining, SpecialWorker, WorkPermit } from '@/types/safety';
+import { SafetyHazard, SafetyCheck, SafetyTraining, SpecialWorker, WorkPermit, HSEAssessment } from '@/types/safety';
 import { ClassificationResult } from '@/components/safety/DailyCheckForm';
 
 interface DailyCheckItem {
@@ -55,6 +57,10 @@ function SafetyManagementApp() {
     addWorkPermit,
     updateWorkPermit,
     deleteWorkPermit,
+    hseAssessments,
+    addHSEAssessment,
+    updateHSEAssessment,
+    deleteHSEAssessment,
   } = useSafety();
 
   const [hazardFormOpen, setHazardFormOpen] = useState(false);
@@ -62,11 +68,13 @@ function SafetyManagementApp() {
   const [trainingFormOpen, setTrainingFormOpen] = useState(false);
   const [specialWorkerFormOpen, setSpecialWorkerFormOpen] = useState(false);
   const [workPermitFormOpen, setWorkPermitFormOpen] = useState(false);
+  const [hseAssessmentFormOpen, setHSEAssessmentFormOpen] = useState(false);
   const [editingHazard, setEditingHazard] = useState<SafetyHazard | undefined>();
   const [editingCheck, setEditingCheck] = useState<SafetyCheck | undefined>();
   const [editingTraining, setEditingTraining] = useState<SafetyTraining | undefined>();
   const [editingSpecialWorker, setEditingSpecialWorker] = useState<SpecialWorker | undefined>();
   const [editingWorkPermit, setEditingWorkPermit] = useState<WorkPermit | undefined>();
+  const [editingHSEAssessment, setEditingHSEAssessment] = useState<HSEAssessment | undefined>();
   
   // 每日检查数据
   const [dailyCheckItems, setDailyCheckItems] = useState<DailyCheckItem[]>([]);
@@ -174,6 +182,26 @@ function SafetyManagementApp() {
     setEditingWorkPermit(undefined);
   };
 
+  const handleEditHSEAssessment = (assessment: HSEAssessment) => {
+    setEditingHSEAssessment(assessment);
+    setHSEAssessmentFormOpen(true);
+  };
+
+  const handleDeleteHSEAssessment = (id: string) => {
+    if (confirm('确定要删除这条考核记录吗？')) {
+      deleteHSEAssessment(id);
+    }
+  };
+
+  const handleSaveHSEAssessment = (assessment: HSEAssessment) => {
+    if (editingHSEAssessment) {
+      updateHSEAssessment(assessment.id, assessment);
+    } else {
+      addHSEAssessment(assessment);
+    }
+    setEditingHSEAssessment(undefined);
+  };
+
   // 处理每日检查分类结果
   const handleDailyCheckClassified = useCallback((problem: string, result: ClassificationResult) => {
     const newItem: DailyCheckItem = {
@@ -229,13 +257,14 @@ function SafetyManagementApp() {
 
         {/* 数据管理标签页 */}
         <Tabs defaultValue="daily-check" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-6 max-w-3xl">
+          <TabsList className="grid w-full grid-cols-7 max-w-4xl">
             <TabsTrigger value="daily-check">每日检查</TabsTrigger>
             <TabsTrigger value="hazards">安全隐患</TabsTrigger>
             <TabsTrigger value="checks">安全检查</TabsTrigger>
             <TabsTrigger value="trainings">安全培训</TabsTrigger>
             <TabsTrigger value="special-workers">特种作业人员</TabsTrigger>
             <TabsTrigger value="work-permits">作业许可</TabsTrigger>
+            <TabsTrigger value="hse-assessments">HSE考核</TabsTrigger>
           </TabsList>
 
           {/* 每日检查 */}
@@ -387,6 +416,33 @@ function SafetyManagementApp() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* HSE考核管理 */}
+          <TabsContent value="hse-assessments">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>HSE考核管理</CardTitle>
+                  <Button
+                    onClick={() => {
+                      setEditingHSEAssessment(undefined);
+                      setHSEAssessmentFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    添加考核
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <HSEAssessmentTable
+                  assessments={hseAssessments}
+                  onEdit={handleEditHSEAssessment}
+                  onDelete={handleDeleteHSEAssessment}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
 
@@ -443,6 +499,16 @@ function SafetyManagementApp() {
         }}
         onSubmit={handleSaveWorkPermit}
         initialData={editingWorkPermit}
+      />
+
+      <HSEAssessmentForm
+        open={hseAssessmentFormOpen}
+        onClose={() => {
+          setHSEAssessmentFormOpen(false);
+          setEditingHSEAssessment(undefined);
+        }}
+        onSubmit={handleSaveHSEAssessment}
+        initialData={editingHSEAssessment}
       />
     </div>
   );
