@@ -173,6 +173,7 @@ export interface HSEAssessment {
   assessmentNo: string; // 考核编号
   assessmentType: HSEAssessmentType; // 考核类型
   targetName: string; // 考核对象名称（单位或个人）
+  assessmentReason: string; // 考核事由
   assessmentDate: string; // 考核日期
   assessmentContent: string; // 考核内容
   amount: number; // 考核金额（元）
@@ -182,6 +183,8 @@ export interface HSEAssessment {
   rectificationRequire?: string; // 整改要求
   rectificationDeadline?: string; // 整改期限
   rectificationStatus?: '待整改' | '整改中' | '已整改'; // 整改状态
+  assessmentFileKey?: string; // 考核单附件存储key
+  assessmentFileUrl?: string; // 考核单附件访问URL
   remark?: string; // 备注
 }
 

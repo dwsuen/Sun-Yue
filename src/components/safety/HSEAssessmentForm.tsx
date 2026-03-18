@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Dialog,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { HSEAssessment, HSEAssessmentResult } from '@/types/safety';
+import { Upload, X, FileText, Loader2 } from 'lucide-react';
 
 interface HSEAssessmentFormProps {
   open: boolean;
@@ -31,12 +33,19 @@ const assessmentResults: HSEAssessmentResult[] = ['优秀', '合格', '基本合
 const rectificationStatuses = ['待整改', '整改中', '已整改'];
 
 export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEAssessmentFormProps) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadedFileKey, setUploadedFileKey] = useState<string | undefined>(initialData?.assessmentFileKey);
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string | undefined>(initialData?.assessmentFileUrl);
+  const [uploadedFileName, setUploadedFileName] = useState<string>('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const { register, handleSubmit, setValue, watch, reset } = useForm<HSEAssessment>({
     defaultValues: initialData || {
       id: '',
       assessmentNo: '',
       assessmentType: '日常考核',
       targetName: '',
+      assessmentReason: '',
       assessmentDate: new Date().toISOString().split('T')[0],
       assessmentContent: '',
       amount: 0,
@@ -46,12 +55,57 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
       rectificationRequire: '',
       rectificationDeadline: '',
       rectificationStatus: undefined,
+      assessmentFileKey: undefined,
       remark: '',
     },
   });
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setUploadedFileName(file.name);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/assessments/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+      
+      if (result.fileKey) {
+        setUploadedFileKey(result.fileKey);
+        setUploadedFileUrl(result.fileUrl);
+        setValue('assessmentFileKey', result.fileKey);
+      }
+    } catch (error) {
+      console.error('Upload failed:', error);
+      alert('文件上传失败，请重试');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setUploadedFileKey(undefined);
+    setUploadedFileUrl(undefined);
+    setUploadedFileName('');
+    setValue('assessmentFileKey', undefined);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   const handleFormSubmit = (data: HSEAssessment) => {
-    onSubmit(data);
+    onSubmit({
+      ...data,
+      assessmentFileKey: uploadedFileKey,
+    });
     reset();
     onClose();
   };
@@ -78,6 +132,11 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
               <Label htmlFor="assessmentDate">考核日期</Label>
               <Input type="date" {...register('assessmentDate')} />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="assessmentReason">考核事由 *</Label>
+            <Textarea {...register('assessmentReason')} placeholder="考核的事由说明" rows={2} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -109,6 +168,59 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
           <div className="space-y-2">
             <Label htmlFor="assessmentContent">考核内容 *</Label>
             <Textarea {...register('assessmentContent')} placeholder="考核的具体内容" rows={2} />
+          </div>
+
+          {/* 考核单附件上传 */}
+          <div className="space-y-2">
+            <Label>考核单附件</Label>
+            <div className="border-2 border-dashed border-gray-200 rounded-lg p-4">
+              {uploadedFileKey ? (
+                <div className="flex items-center justify-between bg-gray-50 rounded p-3">
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-blue-600" />
+                    <div>
+                      <p className="text-sm font-medium">{uploadedFileName || '考核单附件'}</p>
+                      <p className="text-xs text-gray-500">已上传</p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemoveFile}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="assessment-file"
+                  />
+                  <label
+                    htmlFor="assessment-file"
+                    className="cursor-pointer flex flex-col items-center gap-2"
+                  >
+                    {uploading ? (
+                      <Loader2 className="h-8 w-8 text-gray-400 animate-spin" />
+                    ) : (
+                      <Upload className="h-8 w-8 text-gray-400" />
+                    )}
+                    <span className="text-sm text-gray-500">
+                      {uploading ? '上传中...' : '点击上传考核单附件'}
+                    </span>
+                    <span className="text-xs text-gray-400">
+                      支持 PDF、Word、图片格式
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">
