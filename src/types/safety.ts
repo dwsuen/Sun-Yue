@@ -36,6 +36,8 @@ export interface SafetyCheck {
   result: CheckResult;
   issues?: string[];
   rectificationRequire?: string;
+  checkedPerson?: string; // 被检查人
+  checkedUnit?: string; // 被检查人单位
 }
 
 // 安全培训类型

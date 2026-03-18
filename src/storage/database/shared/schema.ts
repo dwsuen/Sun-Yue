@@ -70,6 +70,8 @@ export const safetyChecks = pgTable(
     result: varchar("result", { length: 20 }).default('合格'),
     issues: jsonb("issues"),
     rectificationRequire: text("rectification_require"),
+    checkedPerson: varchar("checked_person", { length: 100 }),
+    checkedUnit: varchar("checked_unit", { length: 255 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }),
   },

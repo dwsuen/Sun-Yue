@@ -34,7 +34,7 @@ const checkResults: CheckResult[] = ['合格', '不合格', '整改后合格'];
 export function CheckForm({ open, onClose, onSubmit, initialData, projects }: CheckFormProps) {
   const { register, handleSubmit, setValue, watch, reset } = useForm<SafetyCheck>({
     defaultValues: initialData || {
-      id: `JC${Date.now()}`,
+      id: '',
       projectName: '',
       checkType: '日常检查',
       checkDate: new Date().toISOString().split('T')[0],
@@ -43,6 +43,8 @@ export function CheckForm({ open, onClose, onSubmit, initialData, projects }: Ch
       result: '合格',
       issues: [],
       rectificationRequire: '',
+      checkedPerson: '',
+      checkedUnit: '',
     },
   });
 
@@ -64,32 +66,6 @@ export function CheckForm({ open, onClose, onSubmit, initialData, projects }: Ch
           <DialogTitle>{initialData ? '编辑检查记录' : '添加检查记录'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="projectName">项目名称</Label>
-              <Select
-                value={watch('projectName')}
-                onValueChange={(value) => setValue('projectName', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="选择项目" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((project) => (
-                    <SelectItem key={project} value={project}>
-                      {project}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="id">编号</Label>
-              <Input {...register('id')} readOnly className="bg-gray-50" />
-            </div>
-          </div>
-
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="checkType">检查类型</Label>
@@ -139,6 +115,18 @@ export function CheckForm({ open, onClose, onSubmit, initialData, projects }: Ch
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="checkedPerson">被检查人</Label>
+              <Input {...register('checkedPerson')} placeholder="被检查人姓名" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="checkedUnit">被检查人单位</Label>
+              <Input {...register('checkedUnit')} placeholder="被检查人所属单位" />
             </div>
           </div>
 

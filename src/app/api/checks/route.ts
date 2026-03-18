@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
       result: item.result,
       issues: item.issues,
       rectificationRequire: item.rectification_require,
+      checkedPerson: item.checked_person,
+      checkedUnit: item.checked_unit,
     })) || [];
     
     return NextResponse.json({ data: checks });
@@ -59,6 +61,8 @@ export async function POST(request: NextRequest) {
         result: body.result || '合格',
         issues: body.issues,
         rectification_require: body.rectificationRequire,
+        checked_person: body.checkedPerson,
+        checked_unit: body.checkedUnit,
       })
       .select()
       .single();
@@ -78,6 +82,8 @@ export async function POST(request: NextRequest) {
         result: data.result,
         issues: data.issues,
         rectificationRequire: data.rectification_require,
+        checkedPerson: data.checked_person,
+        checkedUnit: data.checked_unit,
       }
     });
   } catch (error) {
@@ -103,6 +109,8 @@ export async function PUT(request: NextRequest) {
         result: body.result,
         issues: body.issues,
         rectification_require: body.rectificationRequire,
+        checked_person: body.checkedPerson,
+        checked_unit: body.checkedUnit,
         updated_at: new Date().toISOString(),
       })
       .eq('id', body.id)
@@ -124,6 +132,8 @@ export async function PUT(request: NextRequest) {
         result: data.result,
         issues: data.issues,
         rectificationRequire: data.rectification_require,
+        checkedPerson: data.checked_person,
+        checkedUnit: data.checked_unit,
       }
     });
   } catch (error) {

@@ -34,6 +34,8 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
           <TableHead className="w-24">检查类型</TableHead>
           <TableHead className="w-24">检查日期</TableHead>
           <TableHead className="w-24">检查人</TableHead>
+          <TableHead className="w-24">被检查人</TableHead>
+          <TableHead className="w-32">被检查人单位</TableHead>
           <TableHead className="min-w-32">检查内容</TableHead>
           <TableHead className="w-24">结果</TableHead>
           <TableHead className="min-w-32">整改情况</TableHead>
@@ -47,6 +49,8 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
             <TableCell>{check.checkType}</TableCell>
             <TableCell>{check.checkDate}</TableCell>
             <TableCell>{check.checker}</TableCell>
+            <TableCell>{check.checkedPerson || '-'}</TableCell>
+            <TableCell>{check.checkedUnit || '-'}</TableCell>
             <TableCell className="max-w-xs truncate" title={check.checkContent}>
               {check.checkContent}
             </TableCell>
