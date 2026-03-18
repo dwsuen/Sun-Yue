@@ -102,6 +102,44 @@ export type SpecialWorkType =
 // 证书状态
 export type CertificateStatus = '有效' | '即将到期' | '已过期' | '待复审';
 
+// 作业许可类型
+export type PermitType = 
+  | '动火作业' 
+  | '受限空间作业' 
+  | '高处作业' 
+  | '吊装作业' 
+  | '临时用电' 
+  | '动土作业' 
+  | '断路作业' 
+  | '盲板抽堵作业'
+  | '设备检维修作业';
+
+// 作业许可状态
+export type PermitStatus = '待审批' | '已批准' | '作业中' | '已完成' | '已取消';
+
+// 作业许可
+export interface WorkPermit {
+  id: string;
+  permitNo: string; // 许可证编号
+  permitType: PermitType; // 作业类型
+  workLocation: string; // 作业地点
+  workContent: string; // 作业内容
+  workUnit: string; // 作业单位
+  workLeader: string; // 作业负责人
+  workers: string; // 作业人员
+  startDate: string; // 开始时间
+  endDate: string; // 结束时间
+  safetyMeasures: string; // 安全措施
+  hazards: string; // 危险有害因素
+  emergencyPlan: string; // 应急预案
+  status: PermitStatus; // 状态
+  applicant: string; // 申请人
+  applyDate: string; // 申请日期
+  approver?: string; // 审批人
+  approveDate?: string; // 审批日期
+  remark?: string; // 备注
+}
+
 // 特种作业人员
 export interface SpecialWorker {
   id: string;

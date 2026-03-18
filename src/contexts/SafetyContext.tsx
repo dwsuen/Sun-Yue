@@ -9,6 +9,7 @@ import {
   Project,
   SafetyStatistics,
   SpecialWorker,
+  WorkPermit,
 } from '@/types/safety';
 
 interface SafetyContextType {
@@ -18,6 +19,7 @@ interface SafetyContextType {
   trainings: SafetyTraining[];
   accidents: AccidentRecord[];
   specialWorkers: SpecialWorker[];
+  workPermits: WorkPermit[];
   statistics: SafetyStatistics;
   loading: boolean;
   
@@ -48,6 +50,11 @@ interface SafetyContextType {
   addSpecialWorker: (worker: Omit<SpecialWorker, 'id'>) => Promise<void>;
   updateSpecialWorker: (id: string, worker: Partial<SpecialWorker>) => Promise<void>;
   deleteSpecialWorker: (id: string) => Promise<void>;
+  
+  // 作业许可管理
+  addWorkPermit: (permit: Omit<WorkPermit, 'id' | 'permitNo'>) => Promise<void>;
+  updateWorkPermit: (id: string, permit: Partial<WorkPermit>) => Promise<void>;
+  deleteWorkPermit: (id: string) => Promise<void>;
 }
 
 const SafetyContext = createContext<SafetyContextType | undefined>(undefined);
@@ -71,6 +78,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
   const [accidents, setAccidents] = useState<AccidentRecord[]>([]);
   const [projects] = useState<Project[]>([defaultProject]);
   const [specialWorkers, setSpecialWorkers] = useState<SpecialWorker[]>([]);
+  const [workPermits, setWorkPermits] = useState<WorkPermit[]>([]);
   const [loading, setLoading] = useState(true);
 
   // 从数据库加载数据
@@ -78,24 +86,27 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       // 并行获取所有数据
-      const [hazardsRes, checksRes, trainingsRes, workersRes] = await Promise.all([
+      const [hazardsRes, checksRes, trainingsRes, workersRes, permitsRes] = await Promise.all([
         fetch('/api/hazards'),
         fetch('/api/checks'),
         fetch('/api/trainings'),
         fetch('/api/workers'),
+        fetch('/api/permits'),
       ]);
 
-      const [hazardsData, checksData, trainingsData, workersData] = await Promise.all([
+      const [hazardsData, checksData, trainingsData, workersData, permitsData] = await Promise.all([
         hazardsRes.json(),
         checksRes.json(),
         trainingsRes.json(),
         workersRes.json(),
+        permitsRes.json(),
       ]);
 
       if (hazardsData.data) setHazards(hazardsData.data);
       if (checksData.data) setChecks(checksData.data);
       if (trainingsData.data) setTrainings(trainingsData.data);
       if (workersData.data) setSpecialWorkers(workersData.data);
+      if (permitsData.data) setWorkPermits(permitsData.data);
     } catch (error) {
       console.error('加载数据失败:', error);
     } finally {
@@ -260,6 +271,36 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
     setSpecialWorkers(prev => prev.filter(w => w.id !== id));
   };
 
+  // 作业许可管理
+  const addWorkPermit = async (permit: Omit<WorkPermit, 'id' | 'permitNo'>) => {
+    const res = await fetch('/api/permits', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(permit),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setWorkPermits(prev => [data.data, ...prev]);
+    }
+  };
+
+  const updateWorkPermit = async (id: string, permit: Partial<WorkPermit>) => {
+    const res = await fetch('/api/permits', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, ...permit }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setWorkPermits(prev => prev.map(p => p.id === id ? data.data : p));
+    }
+  };
+
+  const deleteWorkPermit = async (id: string) => {
+    await fetch(`/api/permits?id=${id}`, { method: 'DELETE' });
+    setWorkPermits(prev => prev.filter(p => p.id !== id));
+  };
+
   return (
     <SafetyContext.Provider value={{
       projects,
@@ -268,6 +309,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
       trainings,
       accidents,
       specialWorkers,
+      workPermits,
       statistics,
       loading,
       refreshData,
@@ -286,6 +328,9 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
       addSpecialWorker,
       updateSpecialWorker,
       deleteSpecialWorker,
+      addWorkPermit,
+      updateWorkPermit,
+      deleteWorkPermit,
     }}>
       {children}
     </SafetyContext.Provider>

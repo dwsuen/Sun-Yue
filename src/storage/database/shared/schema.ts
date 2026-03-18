@@ -135,3 +135,35 @@ export const specialWorkers = pgTable(
     index("workers_project_idx").on(table.projectId),
   ]
 );
+
+// 作业许可表
+export const workPermits = pgTable(
+  "work_permits",
+  {
+    id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
+    permitNo: varchar("permit_no", { length: 50 }).notNull(),
+    permitType: varchar("permit_type", { length: 50 }).notNull(),
+    workLocation: varchar("work_location", { length: 255 }),
+    workContent: text("work_content").notNull(),
+    workUnit: varchar("work_unit", { length: 255 }),
+    workLeader: varchar("work_leader", { length: 100 }),
+    workers: text("workers"),
+    startDate: varchar("start_date", { length: 20 }),
+    endDate: varchar("end_date", { length: 20 }),
+    safetyMeasures: text("safety_measures"),
+    hazards: text("hazards"),
+    emergencyPlan: text("emergency_plan"),
+    status: varchar("status", { length: 20 }).default('待审批'),
+    applicant: varchar("applicant", { length: 100 }),
+    applyDate: varchar("apply_date", { length: 20 }),
+    approver: varchar("approver", { length: 100 }),
+    approveDate: varchar("approve_date", { length: 20 }),
+    remark: text("remark"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("permits_status_idx").on(table.status),
+    index("permits_type_idx").on(table.permitType),
+  ]
+);
