@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { SafetyProvider, useSafety } from '@/contexts/SafetyContext';
 import { StatsCards } from '@/components/safety/StatsCards';
 import { SafetyCharts } from '@/components/safety/SafetyCharts';
@@ -10,11 +10,21 @@ import { TrainingTable } from '@/components/safety/TrainingTable';
 import { HazardForm } from '@/components/safety/HazardForm';
 import { CheckForm } from '@/components/safety/CheckForm';
 import { TrainingForm } from '@/components/safety/TrainingForm';
+import { DailyCheckForm } from '@/components/safety/DailyCheckForm';
+import { DailyCheckStats } from '@/components/safety/DailyCheckStats';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus } from 'lucide-react';
 import { SafetyHazard, SafetyCheck, SafetyTraining } from '@/types/safety';
+import { ClassificationResult } from '@/components/safety/DailyCheckForm';
+
+interface DailyCheckItem {
+  id: string;
+  problem: string;
+  result: ClassificationResult;
+  timestamp: Date;
+}
 
 function SafetyManagementApp() {
   const {
@@ -41,6 +51,9 @@ function SafetyManagementApp() {
   const [editingHazard, setEditingHazard] = useState<SafetyHazard | undefined>();
   const [editingCheck, setEditingCheck] = useState<SafetyCheck | undefined>();
   const [editingTraining, setEditingTraining] = useState<SafetyTraining | undefined>();
+  
+  // 每日检查数据
+  const [dailyCheckItems, setDailyCheckItems] = useState<DailyCheckItem[]>([]);
 
   const projectNames = projects.map(p => p.name);
 
@@ -104,6 +117,17 @@ function SafetyManagementApp() {
     setEditingTraining(undefined);
   };
 
+  // 处理每日检查分类结果
+  const handleDailyCheckClassified = useCallback((problem: string, result: ClassificationResult) => {
+    const newItem: DailyCheckItem = {
+      id: `DC${Date.now()}`,
+      problem,
+      result,
+      timestamp: new Date(),
+    };
+    setDailyCheckItems(prev => [newItem, ...prev]);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* 头部 */}
@@ -140,12 +164,28 @@ function SafetyManagementApp() {
         </div>
 
         {/* 数据管理标签页 */}
-        <Tabs defaultValue="hazards" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-3 max-w-md">
+        <Tabs defaultValue="daily-check" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-4 max-w-lg">
+            <TabsTrigger value="daily-check">每日检查</TabsTrigger>
             <TabsTrigger value="hazards">安全隐患</TabsTrigger>
             <TabsTrigger value="checks">安全检查</TabsTrigger>
             <TabsTrigger value="trainings">安全培训</TabsTrigger>
           </TabsList>
+
+          {/* 每日检查 */}
+          <TabsContent value="daily-check">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* 左侧：AI 分类输入 */}
+              <div className="lg:col-span-1">
+                <DailyCheckForm onClassified={handleDailyCheckClassified} />
+              </div>
+              
+              {/* 右侧：统计和列表 */}
+              <div className="lg:col-span-2">
+                <DailyCheckStats items={dailyCheckItems} />
+              </div>
+            </div>
+          </TabsContent>
 
           {/* 隐患管理 */}
           <TabsContent value="hazards">
