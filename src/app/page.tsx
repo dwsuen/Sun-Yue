@@ -163,13 +163,20 @@ function SafetyManagementApp() {
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">
-                吉林油田乾安10万千瓦光伏发电及升压站EPC总承包项目HSE管理数据平台
-              </h1>
-              <p className="text-sm text-gray-500 mt-1">
-                安全隐患、检查、培训、特种作业人员全面管理
-              </p>
+            <div className="flex items-center gap-4">
+              <img 
+                src="/zhongshiyou.png" 
+                alt="中石油" 
+                className="h-12 w-auto object-contain"
+              />
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">
+                  吉林油田乾安10万千瓦光伏发电及升压站EPC总承包项目HSE管理数据平台
+                </h1>
+                <p className="text-sm text-gray-500 mt-1">
+                  安全隐患、检查、培训、特种作业人员全面管理
+                </p>
+              </div>
             </div>
           </div>
         </div>
