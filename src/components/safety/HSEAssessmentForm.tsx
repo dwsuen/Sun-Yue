@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { HSEAssessment, HSEAssessmentType, HSEAssessmentResult } from '@/types/safety';
+import { HSEAssessment, HSEAssessmentResult } from '@/types/safety';
 
 interface HSEAssessmentFormProps {
   open: boolean;
@@ -27,7 +27,6 @@ interface HSEAssessmentFormProps {
   initialData?: HSEAssessment;
 }
 
-const assessmentTypes: HSEAssessmentType[] = ['日常考核', '月度考核', '季度考核', '年度考核', '专项考核'];
 const assessmentResults: HSEAssessmentResult[] = ['优秀', '合格', '基本合格', '不合格'];
 const rectificationStatuses = ['待整改', '整改中', '已整改'];
 
@@ -71,36 +70,17 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="assessmentType">考核类型 *</Label>
-              <Select
-                value={watch('assessmentType')}
-                onValueChange={(value: HSEAssessmentType) => setValue('assessmentType', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="选择类型" />
-                </SelectTrigger>
-                <SelectContent>
-                  {assessmentTypes.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
               <Label htmlFor="targetName">考核对象 *</Label>
               <Input {...register('targetName')} placeholder="单位或个人名称" />
             </div>
-          </div>
 
-          <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="assessmentDate">考核日期</Label>
               <Input type="date" {...register('assessmentDate')} />
             </div>
+          </div>
 
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="amount">考核金额（元）</Label>
               <Input type="number" {...register('amount', { valueAsNumber: true })} placeholder="0" min={0} />
