@@ -202,7 +202,7 @@ function SafetyManagementApp() {
                   吉林油田乾安10万千瓦光伏发电及升压站EPC总承包项目HSE管理数据平台
                 </h1>
                 <p className="text-sm text-gray-500 mt-1">
-                  人人SAFE
+                  CPECC北京设计分公司
                 </p>
               </div>
             </div>
