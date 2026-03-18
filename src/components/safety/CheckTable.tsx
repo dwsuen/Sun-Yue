@@ -30,8 +30,7 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="w-24">编号</TableHead>
-          <TableHead className="w-32">项目名称</TableHead>
+          <TableHead className="w-16">序号</TableHead>
           <TableHead className="w-24">检查类型</TableHead>
           <TableHead className="w-24">检查日期</TableHead>
           <TableHead className="w-24">检查人</TableHead>
@@ -41,10 +40,9 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {checks.map((check) => (
+        {checks.map((check, index) => (
           <TableRow key={check.id}>
-            <TableCell className="font-mono text-sm">{check.id}</TableCell>
-            <TableCell className="font-medium">{check.projectName}</TableCell>
+            <TableCell className="text-center">{index + 1}</TableCell>
             <TableCell>{check.checkType}</TableCell>
             <TableCell>{check.checkDate}</TableCell>
             <TableCell>{check.checker}</TableCell>
