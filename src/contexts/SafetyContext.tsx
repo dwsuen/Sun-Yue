@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import {
   SafetyHazard,
   SafetyCheck,
@@ -10,14 +10,6 @@ import {
   SafetyStatistics,
   SpecialWorker,
 } from '@/types/safety';
-import {
-  safetyHazards as initialHazards,
-  safetyChecks as initialChecks,
-  safetyTrainings as initialTrainings,
-  accidentRecords as initialAccidents,
-  projects as initialProjects,
-  specialWorkers as initialSpecialWorkers,
-} from '@/data/mockData';
 
 interface SafetyContextType {
   projects: Project[];
@@ -27,21 +19,25 @@ interface SafetyContextType {
   accidents: AccidentRecord[];
   specialWorkers: SpecialWorker[];
   statistics: SafetyStatistics;
+  loading: boolean;
+  
+  // 数据刷新
+  refreshData: () => Promise<void>;
   
   // 隐患管理
-  addHazard: (hazard: SafetyHazard) => void;
-  updateHazard: (id: string, hazard: Partial<SafetyHazard>) => void;
-  deleteHazard: (id: string) => void;
+  addHazard: (hazard: Omit<SafetyHazard, 'id'>) => Promise<void>;
+  updateHazard: (id: string, hazard: Partial<SafetyHazard>) => Promise<void>;
+  deleteHazard: (id: string) => Promise<void>;
   
   // 检查管理
-  addCheck: (check: SafetyCheck) => void;
-  updateCheck: (id: string, check: Partial<SafetyCheck>) => void;
-  deleteCheck: (id: string) => void;
+  addCheck: (check: Omit<SafetyCheck, 'id'>) => Promise<void>;
+  updateCheck: (id: string, check: Partial<SafetyCheck>) => Promise<void>;
+  deleteCheck: (id: string) => Promise<void>;
   
   // 培训管理
-  addTraining: (training: SafetyTraining) => void;
-  updateTraining: (id: string, training: Partial<SafetyTraining>) => void;
-  deleteTraining: (id: string) => void;
+  addTraining: (training: Omit<SafetyTraining, 'id'>) => Promise<void>;
+  updateTraining: (id: string, training: Partial<SafetyTraining>) => Promise<void>;
+  deleteTraining: (id: string) => Promise<void>;
   
   // 事故管理
   addAccident: (accident: AccidentRecord) => void;
@@ -49,20 +45,68 @@ interface SafetyContextType {
   deleteAccident: (id: string) => void;
   
   // 特种作业人员管理
-  addSpecialWorker: (worker: SpecialWorker) => void;
-  updateSpecialWorker: (id: string, worker: Partial<SpecialWorker>) => void;
-  deleteSpecialWorker: (id: string) => void;
+  addSpecialWorker: (worker: Omit<SpecialWorker, 'id'>) => Promise<void>;
+  updateSpecialWorker: (id: string, worker: Partial<SpecialWorker>) => Promise<void>;
+  deleteSpecialWorker: (id: string) => Promise<void>;
 }
 
 const SafetyContext = createContext<SafetyContextType | undefined>(undefined);
 
+// 默认项目
+const defaultProject: Project = {
+  id: '1',
+  name: '吉林油田乾安10万千瓦光伏发电及升压站EPC总承包项目',
+  location: '吉林省松原市乾安县',
+  startDate: '2024-01-01',
+  endDate: '2024-12-31',
+  manager: '张经理',
+  workers: 150,
+  status: '在建',
+};
+
 export function SafetyProvider({ children }: { children: ReactNode }) {
-  const [hazards, setHazards] = useState<SafetyHazard[]>(initialHazards);
-  const [checks, setChecks] = useState<SafetyCheck[]>(initialChecks);
-  const [trainings, setTrainings] = useState<SafetyTraining[]>(initialTrainings);
-  const [accidents, setAccidents] = useState<AccidentRecord[]>(initialAccidents);
-  const [projects] = useState<Project[]>(initialProjects);
-  const [specialWorkers, setSpecialWorkers] = useState<SpecialWorker[]>(initialSpecialWorkers);
+  const [hazards, setHazards] = useState<SafetyHazard[]>([]);
+  const [checks, setChecks] = useState<SafetyCheck[]>([]);
+  const [trainings, setTrainings] = useState<SafetyTraining[]>([]);
+  const [accidents, setAccidents] = useState<AccidentRecord[]>([]);
+  const [projects] = useState<Project[]>([defaultProject]);
+  const [specialWorkers, setSpecialWorkers] = useState<SpecialWorker[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // 从数据库加载数据
+  const refreshData = useCallback(async () => {
+    setLoading(true);
+    try {
+      // 并行获取所有数据
+      const [hazardsRes, checksRes, trainingsRes, workersRes] = await Promise.all([
+        fetch('/api/hazards'),
+        fetch('/api/checks'),
+        fetch('/api/trainings'),
+        fetch('/api/workers'),
+      ]);
+
+      const [hazardsData, checksData, trainingsData, workersData] = await Promise.all([
+        hazardsRes.json(),
+        checksRes.json(),
+        trainingsRes.json(),
+        workersRes.json(),
+      ]);
+
+      if (hazardsData.data) setHazards(hazardsData.data);
+      if (checksData.data) setChecks(checksData.data);
+      if (trainingsData.data) setTrainings(trainingsData.data);
+      if (workersData.data) setSpecialWorkers(workersData.data);
+    } catch (error) {
+      console.error('加载数据失败:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // 初始化加载数据
+  useEffect(() => {
+    refreshData();
+  }, [refreshData]);
 
   // 计算统计数据
   const statistics: SafetyStatistics = {
@@ -84,45 +128,96 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
   };
 
   // 隐患管理
-  const addHazard = (hazard: SafetyHazard) => {
-    setHazards(prev => [hazard, ...prev]);
+  const addHazard = async (hazard: Omit<SafetyHazard, 'id'>) => {
+    const res = await fetch('/api/hazards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(hazard),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setHazards(prev => [data.data, ...prev]);
+    }
   };
 
-  const updateHazard = (id: string, hazard: Partial<SafetyHazard>) => {
-    setHazards(prev => prev.map(h => h.id === id ? { ...h, ...hazard } : h));
+  const updateHazard = async (id: string, hazard: Partial<SafetyHazard>) => {
+    const res = await fetch('/api/hazards', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, ...hazard }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setHazards(prev => prev.map(h => h.id === id ? data.data : h));
+    }
   };
 
-  const deleteHazard = (id: string) => {
+  const deleteHazard = async (id: string) => {
+    await fetch(`/api/hazards?id=${id}`, { method: 'DELETE' });
     setHazards(prev => prev.filter(h => h.id !== id));
   };
 
   // 检查管理
-  const addCheck = (check: SafetyCheck) => {
-    setChecks(prev => [check, ...prev]);
+  const addCheck = async (check: Omit<SafetyCheck, 'id'>) => {
+    const res = await fetch('/api/checks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(check),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setChecks(prev => [data.data, ...prev]);
+    }
   };
 
-  const updateCheck = (id: string, check: Partial<SafetyCheck>) => {
-    setChecks(prev => prev.map(c => c.id === id ? { ...c, ...check } : c));
+  const updateCheck = async (id: string, check: Partial<SafetyCheck>) => {
+    const res = await fetch('/api/checks', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, ...check }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setChecks(prev => prev.map(c => c.id === id ? data.data : c));
+    }
   };
 
-  const deleteCheck = (id: string) => {
+  const deleteCheck = async (id: string) => {
+    await fetch(`/api/checks?id=${id}`, { method: 'DELETE' });
     setChecks(prev => prev.filter(c => c.id !== id));
   };
 
   // 培训管理
-  const addTraining = (training: SafetyTraining) => {
-    setTrainings(prev => [training, ...prev]);
+  const addTraining = async (training: Omit<SafetyTraining, 'id'>) => {
+    const res = await fetch('/api/trainings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(training),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setTrainings(prev => [data.data, ...prev]);
+    }
   };
 
-  const updateTraining = (id: string, training: Partial<SafetyTraining>) => {
-    setTrainings(prev => prev.map(t => t.id === id ? { ...t, ...training } : t));
+  const updateTraining = async (id: string, training: Partial<SafetyTraining>) => {
+    const res = await fetch('/api/trainings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, ...training }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setTrainings(prev => prev.map(t => t.id === id ? data.data : t));
+    }
   };
 
-  const deleteTraining = (id: string) => {
+  const deleteTraining = async (id: string) => {
+    await fetch(`/api/trainings?id=${id}`, { method: 'DELETE' });
     setTrainings(prev => prev.filter(t => t.id !== id));
   };
 
-  // 事故管理
+  // 事故管理（暂时保留本地状态）
   const addAccident = (accident: AccidentRecord) => {
     setAccidents(prev => [accident, ...prev]);
   };
@@ -136,45 +231,62 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
   };
 
   // 特种作业人员管理
-  const addSpecialWorker = (worker: SpecialWorker) => {
-    setSpecialWorkers(prev => [worker, ...prev]);
+  const addSpecialWorker = async (worker: Omit<SpecialWorker, 'id'>) => {
+    const res = await fetch('/api/workers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(worker),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setSpecialWorkers(prev => [data.data, ...prev]);
+    }
   };
 
-  const updateSpecialWorker = (id: string, worker: Partial<SpecialWorker>) => {
-    setSpecialWorkers(prev => prev.map(w => w.id === id ? { ...w, ...worker } : w));
+  const updateSpecialWorker = async (id: string, worker: Partial<SpecialWorker>) => {
+    const res = await fetch('/api/workers', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, ...worker }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      setSpecialWorkers(prev => prev.map(w => w.id === id ? data.data : w));
+    }
   };
 
-  const deleteSpecialWorker = (id: string) => {
+  const deleteSpecialWorker = async (id: string) => {
+    await fetch(`/api/workers?id=${id}`, { method: 'DELETE' });
     setSpecialWorkers(prev => prev.filter(w => w.id !== id));
   };
 
   return (
-    <SafetyContext.Provider
-      value={{
-        projects,
-        hazards,
-        checks,
-        trainings,
-        accidents,
-        specialWorkers,
-        statistics,
-        addHazard,
-        updateHazard,
-        deleteHazard,
-        addCheck,
-        updateCheck,
-        deleteCheck,
-        addTraining,
-        updateTraining,
-        deleteTraining,
-        addAccident,
-        updateAccident,
-        deleteAccident,
-        addSpecialWorker,
-        updateSpecialWorker,
-        deleteSpecialWorker,
-      }}
-    >
+    <SafetyContext.Provider value={{
+      projects,
+      hazards,
+      checks,
+      trainings,
+      accidents,
+      specialWorkers,
+      statistics,
+      loading,
+      refreshData,
+      addHazard,
+      updateHazard,
+      deleteHazard,
+      addCheck,
+      updateCheck,
+      deleteCheck,
+      addTraining,
+      updateTraining,
+      deleteTraining,
+      addAccident,
+      updateAccident,
+      deleteAccident,
+      addSpecialWorker,
+      updateSpecialWorker,
+      deleteSpecialWorker,
+    }}>
       {children}
     </SafetyContext.Provider>
   );
