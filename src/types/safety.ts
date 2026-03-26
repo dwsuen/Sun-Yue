@@ -38,6 +38,8 @@ export interface SafetyCheck {
   rectificationRequire?: string;
   checkedPerson?: string; // 被检查人
   checkedUnit?: string; // 被检查人单位
+  attachmentKey?: string; // 附件存储key
+  attachmentUrl?: string; // 附件访问URL
 }
 
 // 安全培训类型

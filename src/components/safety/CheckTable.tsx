@@ -22,7 +22,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Trash2, Pencil } from 'lucide-react';
+import { Trash2, Pencil, Paperclip } from 'lucide-react';
 
 interface CheckTableProps {
   checks: SafetyCheck[];
@@ -43,6 +43,23 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
     }
   };
 
+  // 下载附件
+  const downloadAttachment = async (url: string, filename: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      link.click();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      console.error('Download error:', error);
+      alert('下载失败，请重试');
+    }
+  };
+
   return (
     <Table>
       <TableHeader>
@@ -55,6 +72,7 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
           <TableHead className="w-32">被检查人单位</TableHead>
           <TableHead className="min-w-32">检查内容</TableHead>
           <TableHead className="min-w-32">整改情况</TableHead>
+          <TableHead className="w-16">附件</TableHead>
           {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
         </TableRow>
       </TableHeader>
@@ -72,6 +90,25 @@ export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
             </TableCell>
             <TableCell className="max-w-xs truncate" title={check.rectificationRequire || ''}>
               {check.rectificationRequire || '-'}
+            </TableCell>
+            <TableCell>
+              {check.attachmentUrl ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  title="查看附件"
+                  onClick={() => {
+                    const parts = check.attachmentKey?.split('_') || [];
+                    const filename = parts.length > 1 ? parts.slice(1).join('_') : '附件';
+                    downloadAttachment(check.attachmentUrl!, filename);
+                  }}
+                >
+                  <Paperclip className="h-4 w-4 text-primary" />
+                </Button>
+              ) : (
+                '-'
+              )}
             </TableCell>
             {(onEdit || onDelete) && (
               <TableCell>

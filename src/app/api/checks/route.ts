@@ -1,5 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import { S3Storage } from 'coze-coding-dev-sdk';
+
+const storage = new S3Storage({
+  endpointUrl: process.env.COZE_BUCKET_ENDPOINT_URL,
+  accessKey: '',
+  secretKey: '',
+  bucketName: process.env.COZE_BUCKET_NAME,
+  region: 'cn-beijing',
+});
+
+// 生成附件URL
+async function generateAttachmentUrl(key: string): Promise<string> {
+  try {
+    return await storage.generatePresignedUrl({
+      key,
+      expireTime: 86400 * 30, // 30天有效期
+    });
+  } catch (error) {
+    console.error('Error generating attachment URL:', error);
+    return '';
+  }
+}
 
 // GET: 获取安全检查列表
 export async function GET(request: NextRequest) {
@@ -23,19 +45,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
     
-    const checks = data?.map(item => ({
-      id: item.id,
-      projectName: item.project_name,
-      checkType: item.check_type,
-      checkDate: item.check_date,
-      checker: item.checker,
-      checkContent: item.check_content,
-      result: item.result,
-      issues: item.issues,
-      rectificationRequire: item.rectification_require,
-      checkedPerson: item.checked_person,
-      checkedUnit: item.checked_unit,
-    })) || [];
+    const checks = await Promise.all((data || []).map(async item => {
+      let attachmentUrl = '';
+      if (item.attachment_key) {
+        attachmentUrl = await generateAttachmentUrl(item.attachment_key);
+      }
+      return {
+        id: item.id,
+        projectName: item.project_name,
+        checkType: item.check_type,
+        checkDate: item.check_date,
+        checker: item.checker,
+        checkContent: item.check_content,
+        result: item.result,
+        issues: item.issues,
+        rectificationRequire: item.rectification_require,
+        checkedPerson: item.checked_person,
+        checkedUnit: item.checked_unit,
+        attachmentKey: item.attachment_key,
+        attachmentUrl,
+      };
+    }));
     
     return NextResponse.json({ data: checks });
   } catch (error) {
@@ -63,12 +93,19 @@ export async function POST(request: NextRequest) {
         rectification_require: body.rectificationRequire,
         checked_person: body.checkedPerson,
         checked_unit: body.checkedUnit,
+        attachment_key: body.attachmentKey,
       })
       .select()
       .single();
     
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    
+    // 生成附件URL
+    let attachmentUrl = '';
+    if (data.attachment_key) {
+      attachmentUrl = await generateAttachmentUrl(data.attachment_key);
     }
     
     return NextResponse.json({ 
@@ -84,6 +121,8 @@ export async function POST(request: NextRequest) {
         rectificationRequire: data.rectification_require,
         checkedPerson: data.checked_person,
         checkedUnit: data.checked_unit,
+        attachmentKey: data.attachment_key,
+        attachmentUrl,
       }
     });
   } catch (error) {
@@ -111,6 +150,7 @@ export async function PUT(request: NextRequest) {
         rectification_require: body.rectificationRequire,
         checked_person: body.checkedPerson,
         checked_unit: body.checkedUnit,
+        attachment_key: body.attachmentKey,
         updated_at: new Date().toISOString(),
       })
       .eq('id', body.id)
@@ -119,6 +159,12 @@ export async function PUT(request: NextRequest) {
     
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    
+    // 生成附件URL
+    let attachmentUrl = '';
+    if (data.attachment_key) {
+      attachmentUrl = await generateAttachmentUrl(data.attachment_key);
     }
     
     return NextResponse.json({ 
@@ -134,6 +180,8 @@ export async function PUT(request: NextRequest) {
         rectificationRequire: data.rectification_require,
         checkedPerson: data.checked_person,
         checkedUnit: data.checked_unit,
+        attachmentKey: data.attachment_key,
+        attachmentUrl,
       }
     });
   } catch (error) {
