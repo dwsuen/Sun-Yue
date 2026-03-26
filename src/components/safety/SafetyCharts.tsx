@@ -83,6 +83,14 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       return date.toISOString().split('T')[0];
     };
 
+    // 辅助函数：获取周数（一年中的第几周）
+    const getWeekNumber = (dateStr: string): number => {
+      const date = new Date(dateStr);
+      const startOfYear = new Date(date.getFullYear(), 0, 1);
+      const days = Math.floor((date.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000));
+      return Math.ceil((days + startOfYear.getDay() + 1) / 7);
+    };
+
     // 按周聚合数据
     const weeklyData = checks.reduce((acc, c) => {
       const weekStart = getWeekStart(c.checkDate);
@@ -97,19 +105,11 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       return acc;
     }, {} as Record<string, { total: number; issues: number }>);
 
-    // 格式化周显示标签
-    const formatWeekLabel = (weekStart: string): string => {
-      const date = new Date(weekStart);
-      const month = date.getMonth() + 1;
-      const day = date.getDate();
-      return `${month}/${day}周`;
-    };
-
     return Object.entries(weeklyData)
       .sort(([a], [b]) => a.localeCompare(b))
       .slice(-12) // 最近12周
       .map(([weekStart, data]) => ({
-        week: formatWeekLabel(weekStart),
+        week: `第${getWeekNumber(weekStart)}周`,
         total: data.total,
         issues: data.issues,
       }));
