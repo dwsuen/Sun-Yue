@@ -369,7 +369,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <SpecialWorkerTable workers={specialWorkers} />
+                <SpecialWorkerTable workers={specialWorkers} onEdit={handleEditSpecialWorker} onDelete={handleDeleteSpecialWorker} />
               </CardContent>
             </Card>
           </TabsContent>

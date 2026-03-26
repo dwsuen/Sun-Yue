@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -45,7 +45,7 @@ const certificateStatuses: CertificateStatus[] = ['有效', '即将到期', '已
 
 export function SpecialWorkerForm({ open, onClose, onSubmit, initialData, projectName }: SpecialWorkerFormProps) {
   const { register, handleSubmit, setValue, watch, reset } = useForm<SpecialWorker>({
-    defaultValues: initialData || {
+    defaultValues: {
       id: `TZ${Date.now()}`,
       projectName: projectName,
       name: '',
@@ -66,8 +66,36 @@ export function SpecialWorkerForm({ open, onClose, onSubmit, initialData, projec
   });
 
   const [uploading, setUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(initialData?.certificateImageUrl || null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // 当 initialData 变化时重置表单
+  useEffect(() => {
+    if (initialData) {
+      reset(initialData);
+      setPreviewUrl(initialData.certificateImageUrl || null);
+    } else {
+      reset({
+        id: `TZ${Date.now()}`,
+        projectName: projectName,
+        name: '',
+        gender: '男',
+        idCard: '',
+        phone: '',
+        workType: '电工作业',
+        certificateNo: '',
+        certificateIssueDate: '',
+        certificateExpiryDate: '',
+        certificateStatus: '有效',
+        workUnit: '',
+        workYears: 0,
+        certificateImage: '',
+        certificateImageUrl: '',
+        remark: '',
+      });
+      setPreviewUrl(null);
+    }
+  }, [initialData, reset, projectName]);
 
   const handleFormSubmit = (data: SpecialWorker) => {
     onSubmit(data);

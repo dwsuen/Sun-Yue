@@ -18,10 +18,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { FileImage, ExternalLink } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { FileImage, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 
 interface SpecialWorkerTableProps {
   workers: SpecialWorker[];
+  onEdit?: (worker: SpecialWorker) => void;
+  onDelete?: (id: string) => void;
 }
 
 const statusColors: Record<string, string> = {
@@ -42,7 +55,7 @@ const workTypeColors: Record<string, string> = {
   '其他': 'bg-gray-100 text-gray-800',
 };
 
-export function SpecialWorkerTable({ workers }: SpecialWorkerTableProps) {
+export function SpecialWorkerTable({ workers, onEdit, onDelete }: SpecialWorkerTableProps) {
   const [selectedCertificate, setSelectedCertificate] = useState<string | null>(null);
   const [selectedWorkerName, setSelectedWorkerName] = useState<string>('');
 
@@ -67,6 +80,7 @@ export function SpecialWorkerTable({ workers }: SpecialWorkerTableProps) {
             <TableHead className="w-24">有效期至</TableHead>
             <TableHead className="w-20">证书状态</TableHead>
             <TableHead className="w-20">证书</TableHead>
+            {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -103,6 +117,48 @@ export function SpecialWorkerTable({ workers }: SpecialWorkerTableProps) {
                   <span className="text-xs text-gray-400">未上传</span>
                 )}
               </TableCell>
+              {(onEdit || onDelete) && (
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    {onEdit && (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8"
+                        onClick={() => onEdit(worker)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>确认删除</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              确定要删除「{worker.name}」的特种作业人员记录吗？此操作无法撤销。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => onDelete(worker.id)}
+                            >
+                              删除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+                  </div>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
