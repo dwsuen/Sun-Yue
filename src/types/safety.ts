@@ -173,6 +173,9 @@ export type HSEAssessmentType = '日常考核' | '月度考核' | '季度考核'
 // HSE考核结果
 export type HSEAssessmentResult = '优秀' | '合格' | '基本合格' | '不合格';
 
+// 违章类型
+export type ViolationType = '违章指挥' | '违章操作' | '违反劳动纪律';
+
 // HSE考核记录
 export interface HSEAssessment {
   id: string;
@@ -180,6 +183,7 @@ export interface HSEAssessment {
   assessmentType: HSEAssessmentType; // 考核类型
   targetName: string; // 考核对象名称（单位或个人）
   assessmentReason: string; // 考核事由
+  violationType?: ViolationType; // 违章类型
   assessmentDate: string; // 考核日期
   assessmentContent: string; // 考核内容
   amount: number; // 考核金额（元）

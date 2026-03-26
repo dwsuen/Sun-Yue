@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { HSEAssessment, HSEAssessmentResult } from '@/types/safety';
+import { HSEAssessment, HSEAssessmentResult, ViolationType } from '@/types/safety';
 import { Upload, X, FileText, Loader2 } from 'lucide-react';
 
 interface HSEAssessmentFormProps {
@@ -31,6 +31,7 @@ interface HSEAssessmentFormProps {
 
 const assessmentResults: HSEAssessmentResult[] = ['优秀', '合格', '基本合格', '不合格'];
 const rectificationStatuses = ['待整改', '整改中', '已整改'];
+const violationTypes: ViolationType[] = ['违章指挥', '违章操作', '违反劳动纪律'];
 
 export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEAssessmentFormProps) {
   const [uploading, setUploading] = useState(false);
@@ -179,10 +180,31 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
+              <Label htmlFor="violationType">违章类型</Label>
+              <Select
+                value={watch('violationType') || ''}
+                onValueChange={(value: ViolationType) => setValue('violationType', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="选择违章类型" />
+                </SelectTrigger>
+                <SelectContent>
+                  {violationTypes.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="amount">考核金额（元）</Label>
               <Input type="number" {...register('amount', { valueAsNumber: true })} placeholder="0" min={0} />
             </div>
+          </div>
 
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="result">考核结果</Label>
               <Select
@@ -200,6 +222,11 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="assessor">考核人</Label>
+              <Input {...register('assessor')} placeholder="考核人员姓名" />
             </div>
           </div>
 
@@ -259,11 +286,6 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="assessor">考核人</Label>
-            <Input {...register('assessor')} placeholder="考核人员姓名" />
           </div>
 
           <div className="space-y-2">

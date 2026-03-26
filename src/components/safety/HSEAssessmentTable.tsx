@@ -58,6 +58,7 @@ export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessm
             <TableHead className="w-32">考核编号</TableHead>
             <TableHead className="w-32">考核对象</TableHead>
             <TableHead className="min-w-48">考核事由</TableHead>
+            <TableHead className="w-28">违章类型</TableHead>
             <TableHead className="w-24">考核日期</TableHead>
             <TableHead className="w-24">考核金额</TableHead>
             <TableHead className="w-20">考核单</TableHead>
@@ -73,6 +74,21 @@ export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessm
               <TableCell>{assessment.targetName}</TableCell>
               <TableCell className="max-w-xs truncate" title={assessment.assessmentReason || ''}>
                 {assessment.assessmentReason || '-'}
+              </TableCell>
+              <TableCell>
+                {assessment.violationType ? (
+                  <Badge className={
+                    assessment.violationType === '违章指挥' 
+                      ? 'bg-red-100 text-red-800' 
+                      : assessment.violationType === '违章操作'
+                      ? 'bg-orange-100 text-orange-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                  }>
+                    {assessment.violationType}
+                  </Badge>
+                ) : (
+                  <span className="text-gray-400">-</span>
+                )}
               </TableCell>
               <TableCell>{assessment.assessmentDate}</TableCell>
               <TableCell className="font-semibold text-red-600">{assessment.amount?.toLocaleString() || 0} 元</TableCell>
