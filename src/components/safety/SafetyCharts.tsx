@@ -72,28 +72,48 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       rate: Math.round((data.passed / data.total) * 100),
     }));
 
-  // 安全检查问题数量趋势（按日期）
-  const checkIssueTrendData = Object.entries(
-    checks.reduce((acc, c) => {
-      const date = c.checkDate; // YYYY-MM-DD
-      if (!acc[date]) {
-        acc[date] = { total: 0, issues: 0 };
+  // 安全检查问题数量趋势（按周统计）
+  const checkIssueTrendData = (() => {
+    // 辅助函数：获取日期所在周的开始日期（周一）
+    const getWeekStart = (dateStr: string): string => {
+      const date = new Date(dateStr);
+      const day = date.getDay();
+      const diff = date.getDate() - day + (day === 0 ? -6 : 1); // 调整为周一
+      date.setDate(diff);
+      return date.toISOString().split('T')[0];
+    };
+
+    // 按周聚合数据
+    const weeklyData = checks.reduce((acc, c) => {
+      const weekStart = getWeekStart(c.checkDate);
+      if (!acc[weekStart]) {
+        acc[weekStart] = { total: 0, issues: 0 };
       }
-      acc[date].total++;
+      acc[weekStart].total++;
       // 不合格的记录算作问题
       if (c.result === '不合格') {
-        acc[date].issues++;
+        acc[weekStart].issues++;
       }
       return acc;
-    }, {} as Record<string, { total: number; issues: number }>)
-  )
-    .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-30) // 最近30条记录
-    .map(([date, data]) => ({
-      date: date.substring(5), // MM-DD
-      total: data.total,
-      issues: data.issues,
-    }));
+    }, {} as Record<string, { total: number; issues: number }>);
+
+    // 格式化周显示标签
+    const formatWeekLabel = (weekStart: string): string => {
+      const date = new Date(weekStart);
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      return `${month}/${day}周`;
+    };
+
+    return Object.entries(weeklyData)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-12) // 最近12周
+      .map(([weekStart, data]) => ({
+        week: formatWeekLabel(weekStart),
+        total: data.total,
+        issues: data.issues,
+      }));
+  })();
 
   // 培训统计
   const trainingTypeData = Object.entries(
@@ -116,13 +136,13 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       {/* 安全检查问题数量趋势 */}
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle className="text-lg">安全检查问题数量趋势</CardTitle>
+          <CardTitle className="text-lg">安全检查问题数量趋势（按周统计）</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={checkIssueTrendData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" />
+              <XAxis dataKey="week" />
               <YAxis />
               <Tooltip />
               <Legend />
