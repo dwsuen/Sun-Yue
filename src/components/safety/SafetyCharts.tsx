@@ -106,19 +106,45 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       return acc;
     }, {} as Record<string, { total: number; issues: number }>);
 
-    // 按周标识排序（年-周），取最近12周，从小到大显示
+    // 按周标识排序，填充缺失的周，确保周数连续
     const sorted = Object.entries(weeklyData)
-      .sort(([a], [b]) => a.localeCompare(b)) // 按年-周排序
-      .slice(-12); // 最近12周
+      .sort(([a], [b]) => a.localeCompare(b));
     
-    return sorted.map(([weekKey, data]) => {
-      const weekNum = parseInt(weekKey.split('-')[1]);
-      return {
-        week: `第${weekNum}周`,
+    if (sorted.length === 0) return [];
+    
+    // 取最近12周的数据范围
+    const recentSorted = sorted.slice(-12);
+    const startWeekKey = recentSorted[0][0];
+    const endWeekKey = recentSorted[recentSorted.length - 1][0];
+    
+    // 解析起始和结束的年、周
+    const [startYear, startWeek] = startWeekKey.split('-').map(Number);
+    const [endYear, endWeek] = endWeekKey.split('-').map(Number);
+    
+    // 生成连续的周序列
+    const continuousData: { week: string; total: number; issues: number }[] = [];
+    let currentYear = startYear;
+    let currentWeek = startWeek;
+    
+    while (currentYear < endYear || (currentYear === endYear && currentWeek <= endWeek)) {
+      const weekKey = `${currentYear}-${currentWeek.toString().padStart(2, '0')}`;
+      const data = weeklyData[weekKey] || { total: 0, issues: 0 };
+      
+      continuousData.push({
+        week: `第${currentWeek}周`,
         total: data.total,
         issues: data.issues,
-      };
-    }); // 已按年-周从小到大排序，无需再排序
+      });
+      
+      // 移动到下一周（假设一年最多53周）
+      currentWeek++;
+      if (currentWeek > 53) {
+        currentWeek = 1;
+        currentYear++;
+      }
+    }
+    
+    return continuousData;
   })();
 
   // 培训统计
