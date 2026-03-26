@@ -28,30 +28,34 @@ export function TrainingTable({ trainings }: TrainingTableProps) {
       <TableHeader>
         <TableRow>
           <TableHead className="w-16">序号</TableHead>
+          <TableHead className="w-20">姓名</TableHead>
+          <TableHead className="w-16">性别</TableHead>
+          <TableHead className="w-32">所属单位</TableHead>
           <TableHead className="w-24">培训类型</TableHead>
           <TableHead className="w-24">培训日期</TableHead>
-          <TableHead className="w-24">培训人</TableHead>
-          <TableHead className="min-w-32">培训内容</TableHead>
-          <TableHead className="w-20">人数</TableHead>
+          <TableHead className="min-w-48">培训内容</TableHead>
           <TableHead className="w-20">时长(h)</TableHead>
+          <TableHead className="w-20">培训人</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {trainings.map((training, index) => (
           <TableRow key={training.id}>
             <TableCell className="text-center">{index + 1}</TableCell>
+            <TableCell className="font-medium">{training.name}</TableCell>
+            <TableCell>{training.gender || '-'}</TableCell>
+            <TableCell>{training.unit || '-'}</TableCell>
             <TableCell>
               <Badge className={trainingTypeColors[training.trainingType]}>
                 {training.trainingType}
               </Badge>
             </TableCell>
             <TableCell>{training.trainingDate}</TableCell>
-            <TableCell>{training.trainer}</TableCell>
             <TableCell className="max-w-xs truncate" title={training.trainingContent}>
               {training.trainingContent}
             </TableCell>
-            <TableCell>{training.participants}</TableCell>
             <TableCell>{training.duration}</TableCell>
+            <TableCell>{training.trainer}</TableCell>
           </TableRow>
         ))}
       </TableBody>

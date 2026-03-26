@@ -82,26 +82,28 @@ export const safetyChecks = pgTable(
   ]
 );
 
-// 安全培训表
+// 安全培训表（以个人为单位）
 export const safetyTrainings = pgTable(
   "safety_trainings",
   {
     id: varchar("id", { length: 36 }).primaryKey().default(sql`gen_random_uuid()`),
-    projectId: varchar("project_id", { length: 36 }),
-    projectName: varchar("project_name", { length: 255 }).notNull(),
+    name: varchar("name", { length: 100 }).notNull(),
+    gender: varchar("gender", { length: 10 }),
+    unit: varchar("unit", { length: 255 }),
+    phone: varchar("phone", { length: 20 }),
     trainingType: varchar("training_type", { length: 50 }).notNull(),
     trainingDate: varchar("training_date", { length: 20 }),
-    trainer: varchar("trainer", { length: 100 }),
     trainingContent: text("training_content").notNull(),
-    participants: integer("participants").default(0),
     duration: integer("duration").default(0),
+    trainer: varchar("trainer", { length: 100 }),
     location: varchar("location", { length: 255 }),
+    remark: text("remark"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }),
   },
   (table) => [
     index("trainings_type_idx").on(table.trainingType),
-    index("trainings_project_idx").on(table.projectId),
+    index("trainings_name_idx").on(table.name),
   ]
 );
 

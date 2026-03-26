@@ -453,7 +453,6 @@ function SafetyManagementApp() {
         }}
         onSubmit={handleSaveTraining}
         initialData={editingTraining}
-        projects={projectNames}
       />
 
       <SpecialWorkerForm

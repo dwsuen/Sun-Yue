@@ -43,17 +43,20 @@ export interface SafetyCheck {
 // 安全培训类型
 export type TrainingType = '入场教育' | '专项培训' | '安全交底' | '应急演练';
 
-// 安全培训记录
+// 安全培训记录（以个人为单位）
 export interface SafetyTraining {
   id: string;
-  projectName: string;
-  trainingType: TrainingType;
-  trainingDate: string;
-  trainer: string;
-  trainingContent: string;
-  participants: number;
-  duration: number; // 小时
-  location: string;
+  name: string; // 姓名
+  gender?: '男' | '女'; // 性别
+  unit?: string; // 所属单位
+  phone?: string; // 联系电话
+  trainingType: TrainingType; // 培训类型
+  trainingDate: string; // 培训日期
+  trainingContent: string; // 培训内容
+  duration: number; // 培训时长（小时）
+  trainer: string; // 培训讲师
+  location?: string; // 培训地点
+  remark?: string; // 备注
 }
 
 // 事故等级

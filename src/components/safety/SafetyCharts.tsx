@@ -75,7 +75,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
   // 培训统计
   const trainingTypeData = Object.entries(
     trainings.reduce((acc, t) => {
-      acc[t.trainingType] = (acc[t.trainingType] || 0) + t.participants;
+      acc[t.trainingType] = (acc[t.trainingType] || 0) + 1;
       return acc;
     }, {} as Record<string, number>)
   ).map(([name, value]) => ({ name, value }));

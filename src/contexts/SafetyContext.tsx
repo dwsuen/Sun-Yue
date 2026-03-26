@@ -140,7 +140,7 @@ export function SafetyProvider({ children }: { children: ReactNode }) {
       ? Math.round((checks.filter(c => c.result === '合格' || c.result === '整改后合格').length / checks.length) * 100)
       : 0,
     totalTrainings: trainings.length,
-    totalParticipants: trainings.reduce((sum, t) => sum + t.participants, 0),
+    totalParticipants: trainings.length, // 每条记录代表一个人
     totalAccidents: accidents.length,
     totalCasualties: accidents.reduce((sum, a) => sum + a.casualties + a.injured, 0),
     totalSpecialWorkers: specialWorkers.length,

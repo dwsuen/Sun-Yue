@@ -25,23 +25,25 @@ interface TrainingFormProps {
   onClose: () => void;
   onSubmit: (training: SafetyTraining) => void;
   initialData?: SafetyTraining;
-  projects: string[];
 }
 
 const trainingTypes: TrainingType[] = ['入场教育', '专项培训', '安全交底', '应急演练'];
 
-export function TrainingForm({ open, onClose, onSubmit, initialData, projects }: TrainingFormProps) {
+export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingFormProps) {
   const { register, handleSubmit, setValue, watch, reset } = useForm<SafetyTraining>({
     defaultValues: initialData || {
-      id: `PX${Date.now()}`,
-      projectName: '',
+      id: '',
+      name: '',
+      gender: '男',
+      unit: '',
+      phone: '',
       trainingType: '入场教育',
       trainingDate: new Date().toISOString().split('T')[0],
-      trainer: '',
       trainingContent: '',
-      participants: 0,
       duration: 0,
+      trainer: '',
       location: '',
+      remark: '',
     },
   });
 
@@ -63,35 +65,46 @@ export function TrainingForm({ open, onClose, onSubmit, initialData, projects }:
           <DialogTitle>{initialData ? '编辑培训记录' : '添加培训记录'}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+          {/* 个人信息 */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="projectName">项目名称</Label>
-              <Select
-                value={watch('projectName')}
-                onValueChange={(value) => setValue('projectName', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="选择项目" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((project) => (
-                    <SelectItem key={project} value={project}>
-                      {project}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label htmlFor="name">姓名 *</Label>
+              <Input {...register('name')} placeholder="参训人员姓名" />
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="id">编号</Label>
-              <Input {...register('id')} readOnly className="bg-gray-50" />
+              <Label htmlFor="gender">性别</Label>
+              <Select
+                value={watch('gender') || '男'}
+                onValueChange={(value) => setValue('gender', value as '男' | '女')}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="选择性别" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="男">男</SelectItem>
+                  <SelectItem value="女">女</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="trainingType">培训类型</Label>
+              <Label htmlFor="unit">所属单位</Label>
+              <Input {...register('unit')} placeholder="所属单位或部门" />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="phone">联系电话</Label>
+              <Input {...register('phone')} placeholder="联系电话" />
+            </div>
+          </div>
+
+          {/* 培训信息 */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="trainingType">培训类型 *</Label>
               <Select
                 value={watch('trainingType')}
                 onValueChange={(value: TrainingType) => setValue('trainingType', value)}
@@ -110,14 +123,24 @@ export function TrainingForm({ open, onClose, onSubmit, initialData, projects }:
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="trainingDate">培训日期</Label>
+              <Label htmlFor="trainingDate">培训日期 *</Label>
               <Input type="date" {...register('trainingDate')} />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="trainingContent">培训内容 *</Label>
+            <Textarea {...register('trainingContent')} placeholder="培训的具体内容" rows={3} />
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="trainer">培训人</Label>
+              <Label htmlFor="duration">培训时长（小时）</Label>
+              <Input type="number" step="0.5" {...register('duration', { valueAsNumber: true })} />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="trainer">培训讲师</Label>
               <Input {...register('trainer')} placeholder="培训讲师" />
             </div>
 
@@ -128,20 +151,8 @@ export function TrainingForm({ open, onClose, onSubmit, initialData, projects }:
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="trainingContent">培训内容</Label>
-            <Textarea {...register('trainingContent')} placeholder="培训的具体内容" rows={3} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="participants">参训人数</Label>
-              <Input type="number" {...register('participants', { valueAsNumber: true })} />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="duration">培训时长（小时）</Label>
-              <Input type="number" step="0.5" {...register('duration', { valueAsNumber: true })} />
-            </div>
+            <Label htmlFor="remark">备注</Label>
+            <Textarea {...register('remark')} placeholder="其他说明" rows={2} />
           </div>
 
           <div className="flex justify-end gap-2 pt-4">

@@ -6,15 +6,19 @@ export async function GET(request: NextRequest) {
   try {
     const client = getSupabaseClient();
     const { searchParams } = new URL(request.url);
-    const projectId = searchParams.get('projectId');
+    const name = searchParams.get('name');
+    const trainingType = searchParams.get('trainingType');
     
     let query = client
       .from('safety_trainings')
       .select('*')
       .order('created_at', { ascending: false });
     
-    if (projectId) {
-      query = query.eq('project_id', projectId);
+    if (name) {
+      query = query.ilike('name', `%${name}%`);
+    }
+    if (trainingType) {
+      query = query.eq('training_type', trainingType);
     }
     
     const { data, error } = await query;
@@ -25,14 +29,17 @@ export async function GET(request: NextRequest) {
     
     const trainings = data?.map(item => ({
       id: item.id,
-      projectName: item.project_name,
+      name: item.name,
+      gender: item.gender,
+      unit: item.unit,
+      phone: item.phone,
       trainingType: item.training_type,
       trainingDate: item.training_date,
-      trainer: item.trainer,
       trainingContent: item.training_content,
-      participants: item.participants,
       duration: item.duration,
+      trainer: item.trainer,
       location: item.location,
+      remark: item.remark,
     })) || [];
     
     return NextResponse.json({ data: trainings });
@@ -51,14 +58,17 @@ export async function POST(request: NextRequest) {
     const { data, error } = await client
       .from('safety_trainings')
       .insert({
-        project_name: body.projectName,
+        name: body.name,
+        gender: body.gender,
+        unit: body.unit,
+        phone: body.phone,
         training_type: body.trainingType,
         training_date: body.trainingDate,
-        trainer: body.trainer,
         training_content: body.trainingContent,
-        participants: body.participants || 0,
         duration: body.duration || 0,
+        trainer: body.trainer,
         location: body.location,
+        remark: body.remark,
       })
       .select()
       .single();
@@ -70,14 +80,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ 
       data: {
         id: data.id,
-        projectName: data.project_name,
+        name: data.name,
+        gender: data.gender,
+        unit: data.unit,
+        phone: data.phone,
         trainingType: data.training_type,
         trainingDate: data.training_date,
-        trainer: data.trainer,
         trainingContent: data.training_content,
-        participants: data.participants,
         duration: data.duration,
+        trainer: data.trainer,
         location: data.location,
+        remark: data.remark,
       }
     });
   } catch (error) {
@@ -95,14 +108,17 @@ export async function PUT(request: NextRequest) {
     const { data, error } = await client
       .from('safety_trainings')
       .update({
-        project_name: body.projectName,
+        name: body.name,
+        gender: body.gender,
+        unit: body.unit,
+        phone: body.phone,
         training_type: body.trainingType,
         training_date: body.trainingDate,
-        trainer: body.trainer,
         training_content: body.trainingContent,
-        participants: body.participants,
         duration: body.duration,
+        trainer: body.trainer,
         location: body.location,
+        remark: body.remark,
         updated_at: new Date().toISOString(),
       })
       .eq('id', body.id)
@@ -116,14 +132,17 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ 
       data: {
         id: data.id,
-        projectName: data.project_name,
+        name: data.name,
+        gender: data.gender,
+        unit: data.unit,
+        phone: data.phone,
         trainingType: data.training_type,
         trainingDate: data.training_date,
-        trainer: data.trainer,
         trainingContent: data.training_content,
-        participants: data.participants,
         duration: data.duration,
+        trainer: data.trainer,
         location: data.location,
+        remark: data.remark,
       }
     });
   } catch (error) {
