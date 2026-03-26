@@ -105,14 +105,20 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       return acc;
     }, {} as Record<string, { total: number; issues: number }>);
 
-    return Object.entries(weeklyData)
+    // 按日期排序，取最近12周，确保从早到晚（周数从小到大）
+    const sortedEntries = Object.entries(weeklyData)
       .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-12) // 最近12周
+      .slice(-12);
+
+    return sortedEntries
       .map(([weekStart, data]) => ({
         week: `第${getWeekNumber(weekStart)}周`,
         total: data.total,
         issues: data.issues,
-      }));
+        weekNum: getWeekNumber(weekStart), // 用于排序
+      }))
+      .sort((a, b) => a.weekNum - b.weekNum) // 按周数从小到大排序
+      .map(({ weekNum, ...rest }) => rest); // 移除 weekNum 字段
   })();
 
   // 培训统计
