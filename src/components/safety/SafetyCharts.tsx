@@ -121,8 +121,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
     const [startYear, startWeek] = startWeekKey.split('-').map(Number);
     const [endYear, endWeek] = endWeekKey.split('-').map(Number);
     
-    // 生成连续的周序列
-    const continuousData: { week: string; total: number; issues: number }[] = [];
+    // 生成连续的周序列（按年-周顺序，确保从小到大）
+    const continuousData: { week: string; total: number; issues: number; sortKey: string }[] = [];
     let currentYear = startYear;
     let currentWeek = startWeek;
     
@@ -130,13 +130,19 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       const weekKey = `${currentYear}-${currentWeek.toString().padStart(2, '0')}`;
       const data = weeklyData[weekKey] || { total: 0, issues: 0 };
       
+      // 显示格式：同年只显示周数，跨年显示年份
+      const weekLabel = startYear === endYear 
+        ? `第${currentWeek}周` 
+        : `${currentYear}年第${currentWeek}周`;
+      
       continuousData.push({
-        week: `第${currentWeek}周`,
+        week: weekLabel,
         total: data.total,
         issues: data.issues,
+        sortKey: weekKey,
       });
       
-      // 移动到下一周（假设一年最多53周）
+      // 移动到下一周
       currentWeek++;
       if (currentWeek > 53) {
         currentWeek = 1;
@@ -144,7 +150,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       }
     }
     
-    return continuousData;
+    // 再次确保按 sortKey 排序（从小到大）
+    return continuousData.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).map(({ sortKey, ...rest }) => rest);
   })();
 
   // 培训统计
