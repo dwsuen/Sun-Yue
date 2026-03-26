@@ -74,51 +74,50 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
 
   // 安全检查问题数量趋势（按周统计）
   const checkIssueTrendData = (() => {
-    // 辅助函数：获取日期所在周的开始日期（周一）
-    const getWeekStart = (dateStr: string): string => {
+    // 辅助函数：获取ISO周数（一年中的第几周，符合法定日历）
+    const getISOWeek = (dateStr: string): number => {
       const date = new Date(dateStr);
-      const day = date.getDay();
-      const diff = date.getDate() - day + (day === 0 ? -6 : 1); // 调整为周一
-      date.setDate(diff);
-      return date.toISOString().split('T')[0];
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
     };
 
-    // 辅助函数：获取周数（一年中的第几周）
-    const getWeekNumber = (dateStr: string): number => {
+    // 辅助函数：获取日期所在的周标识（年-周）
+    const getWeekKey = (dateStr: string): string => {
       const date = new Date(dateStr);
-      const startOfYear = new Date(date.getFullYear(), 0, 1);
-      const days = Math.floor((date.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000));
-      return Math.ceil((days + startOfYear.getDay() + 1) / 7);
+      const year = date.getFullYear();
+      const week = getISOWeek(dateStr);
+      return `${year}-${week.toString().padStart(2, '0')}`;
     };
 
     // 按周聚合数据
     const weeklyData = checks.reduce((acc, c) => {
-      const weekStart = getWeekStart(c.checkDate);
-      if (!acc[weekStart]) {
-        acc[weekStart] = { total: 0, issues: 0 };
+      const weekKey = getWeekKey(c.checkDate);
+      if (!acc[weekKey]) {
+        acc[weekKey] = { total: 0, issues: 0 };
       }
-      acc[weekStart].total++;
+      acc[weekKey].total++;
       // 不合格的记录算作问题
       if (c.result === '不合格') {
-        acc[weekStart].issues++;
+        acc[weekKey].issues++;
       }
       return acc;
     }, {} as Record<string, { total: number; issues: number }>);
 
-    // 按日期排序，取最近12周，确保从早到晚（周数从小到大）
-    const sortedEntries = Object.entries(weeklyData)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-12);
-
-    return sortedEntries
-      .map(([weekStart, data]) => ({
-        week: `第${getWeekNumber(weekStart)}周`,
-        total: data.total,
-        issues: data.issues,
-        weekNum: getWeekNumber(weekStart), // 用于排序
-      }))
-      .sort((a, b) => a.weekNum - b.weekNum) // 按周数从小到大排序
-      .map(({ weekNum, ...rest }) => rest); // 移除 weekNum 字段
+    // 按周标识排序（年-周），取最近12周，从小到大显示
+    return Object.entries(weeklyData)
+      .sort(([a], [b]) => a.localeCompare(b)) // 按年-周排序
+      .slice(-12) // 最近12周
+      .map(([weekKey, data]) => {
+        const weekNum = parseInt(weekKey.split('-')[1]);
+        return {
+          week: `第${weekNum}周`,
+          total: data.total,
+          issues: data.issues,
+        };
+      });
   })();
 
   // 培训统计
