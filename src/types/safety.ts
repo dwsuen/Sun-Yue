@@ -49,6 +49,7 @@ export interface SafetyTraining {
   name: string; // 姓名
   gender?: '男' | '女'; // 性别
   unit?: string; // 所属单位
+  position?: string; // 岗位
   phone?: string; // 联系电话
   trainingType: TrainingType; // 培训类型
   trainingDate: string; // 培训日期

@@ -90,6 +90,7 @@ export const safetyTrainings = pgTable(
     name: varchar("name", { length: 100 }).notNull(),
     gender: varchar("gender", { length: 10 }),
     unit: varchar("unit", { length: 255 }),
+    position: varchar("position", { length: 100 }),
     phone: varchar("phone", { length: 20 }),
     trainingType: varchar("training_type", { length: 50 }).notNull(),
     trainingDate: varchar("training_date", { length: 20 }),

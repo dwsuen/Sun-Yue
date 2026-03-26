@@ -31,6 +31,7 @@ export function TrainingTable({ trainings }: TrainingTableProps) {
           <TableHead className="w-20">姓名</TableHead>
           <TableHead className="w-16">性别</TableHead>
           <TableHead className="w-32">所属单位</TableHead>
+          <TableHead className="w-24">岗位</TableHead>
           <TableHead className="w-24">培训类型</TableHead>
           <TableHead className="w-24">培训日期</TableHead>
           <TableHead className="min-w-48">培训内容</TableHead>
@@ -45,6 +46,7 @@ export function TrainingTable({ trainings }: TrainingTableProps) {
             <TableCell className="font-medium">{training.name}</TableCell>
             <TableCell>{training.gender || '-'}</TableCell>
             <TableCell>{training.unit || '-'}</TableCell>
+            <TableCell>{training.position || '-'}</TableCell>
             <TableCell>
               <Badge className={trainingTypeColors[training.trainingType]}>
                 {training.trainingType}

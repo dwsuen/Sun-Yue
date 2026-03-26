@@ -36,6 +36,7 @@ export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingF
       name: '',
       gender: '男',
       unit: '',
+      position: '',
       phone: '',
       trainingType: '入场教育',
       trainingDate: new Date().toISOString().split('T')[0],
@@ -96,13 +97,17 @@ export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingF
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="phone">联系电话</Label>
-              <Input {...register('phone')} placeholder="联系电话" />
+              <Label htmlFor="position">岗位</Label>
+              <Input {...register('position')} placeholder="工作岗位" />
             </div>
           </div>
 
-          {/* 培训信息 */}
           <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="phone">联系电话</Label>
+              <Input {...register('phone')} placeholder="联系电话" />
+            </div>
+            
             <div className="space-y-2">
               <Label htmlFor="trainingType">培训类型 *</Label>
               <Select
@@ -121,10 +126,18 @@ export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingF
                 </SelectContent>
               </Select>
             </div>
+          </div>
 
+          {/* 培训信息 */}
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="trainingDate">培训日期 *</Label>
               <Input type="date" {...register('trainingDate')} />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="duration">培训时长（小时）</Label>
+              <Input type="number" step="0.5" {...register('duration', { valueAsNumber: true })} />
             </div>
           </div>
 
@@ -133,12 +146,7 @@ export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingF
             <Textarea {...register('trainingContent')} placeholder="培训的具体内容" rows={3} />
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="duration">培训时长（小时）</Label>
-              <Input type="number" step="0.5" {...register('duration', { valueAsNumber: true })} />
-            </div>
-
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="trainer">培训讲师</Label>
               <Input {...register('trainer')} placeholder="培训讲师" />
