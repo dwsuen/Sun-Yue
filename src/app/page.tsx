@@ -415,7 +415,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <HSEAssessmentTable assessments={hseAssessments} />
+                <HSEAssessmentTable assessments={hseAssessments} onEdit={handleEditHSEAssessment} onDelete={handleDeleteHSEAssessment} />
               </CardContent>
             </Card>
           </TabsContent>

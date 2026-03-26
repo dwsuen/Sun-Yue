@@ -18,13 +18,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { FileText, ExternalLink, Eye } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { FileText, ExternalLink, Eye, Pencil, Trash2 } from 'lucide-react';
 
 interface HSEAssessmentTableProps {
   assessments: HSEAssessment[];
+  onEdit?: (assessment: HSEAssessment) => void;
+  onDelete?: (id: string) => void;
 }
 
-export function HSEAssessmentTable({ assessments }: HSEAssessmentTableProps) {
+export function HSEAssessmentTable({ assessments, onEdit, onDelete }: HSEAssessmentTableProps) {
   const [selectedFile, setSelectedFile] = useState<{ url: string; name: string } | null>(null);
 
   const handleViewFile = (assessment: HSEAssessment) => {
@@ -49,6 +62,7 @@ export function HSEAssessmentTable({ assessments }: HSEAssessmentTableProps) {
             <TableHead className="w-24">考核金额</TableHead>
             <TableHead className="w-20">考核单</TableHead>
             <TableHead className="w-24">整改状态</TableHead>
+            {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -92,6 +106,48 @@ export function HSEAssessmentTable({ assessments }: HSEAssessmentTableProps) {
                   <span className="text-gray-400">-</span>
                 )}
               </TableCell>
+              {(onEdit || onDelete) && (
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    {onEdit && (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8"
+                        onClick={() => onEdit(assessment)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>确认删除</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              确定要删除「{assessment.targetName}」的HSE考核记录吗？此操作无法撤销。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              onClick={() => onDelete(assessment.id)}
+                            >
+                              删除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+                  </div>
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>

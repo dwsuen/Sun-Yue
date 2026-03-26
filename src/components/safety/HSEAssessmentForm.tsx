@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Dialog,
@@ -34,13 +34,13 @@ const rectificationStatuses = ['待整改', '整改中', '已整改'];
 
 export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEAssessmentFormProps) {
   const [uploading, setUploading] = useState(false);
-  const [uploadedFileKey, setUploadedFileKey] = useState<string | undefined>(initialData?.assessmentFileKey);
-  const [uploadedFileUrl, setUploadedFileUrl] = useState<string | undefined>(initialData?.assessmentFileUrl);
+  const [uploadedFileKey, setUploadedFileKey] = useState<string | undefined>();
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string | undefined>();
   const [uploadedFileName, setUploadedFileName] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { register, handleSubmit, setValue, watch, reset } = useForm<HSEAssessment>({
-    defaultValues: initialData || {
+    defaultValues: {
       id: '',
       assessmentNo: '',
       assessmentType: '日常考核',
@@ -59,6 +59,44 @@ export function HSEAssessmentForm({ open, onClose, onSubmit, initialData }: HSEA
       remark: '',
     },
   });
+
+  // 当 initialData 变化时重置表单
+  useEffect(() => {
+    if (initialData) {
+      reset(initialData);
+      setUploadedFileKey(initialData.assessmentFileKey);
+      setUploadedFileUrl(initialData.assessmentFileUrl);
+      // 从文件key中提取文件名
+      if (initialData.assessmentFileKey) {
+        const parts = initialData.assessmentFileKey.split('_');
+        setUploadedFileName(parts.length > 1 ? parts.slice(1).join('_') : '考核单附件');
+      } else {
+        setUploadedFileName('');
+      }
+    } else {
+      reset({
+        id: '',
+        assessmentNo: '',
+        assessmentType: '日常考核',
+        targetName: '',
+        assessmentReason: '',
+        assessmentDate: new Date().toISOString().split('T')[0],
+        assessmentContent: '',
+        amount: 0,
+        result: '合格',
+        assessor: '',
+        issues: '',
+        rectificationRequire: '',
+        rectificationDeadline: '',
+        rectificationStatus: undefined,
+        assessmentFileKey: undefined,
+        remark: '',
+      });
+      setUploadedFileKey(undefined);
+      setUploadedFileUrl(undefined);
+      setUploadedFileName('');
+    }
+  }, [initialData, reset]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
