@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Dialog,
@@ -31,7 +32,7 @@ const trainingTypes: TrainingType[] = ['入场教育', '专项培训', '安全�
 
 export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingFormProps) {
   const { register, handleSubmit, setValue, watch, reset } = useForm<SafetyTraining>({
-    defaultValues: initialData || {
+    defaultValues: {
       id: '',
       name: '',
       gender: '男',
@@ -47,6 +48,29 @@ export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingF
       remark: '',
     },
   });
+
+  // 当 initialData 变化时重置表单
+  useEffect(() => {
+    if (initialData) {
+      reset(initialData);
+    } else {
+      reset({
+        id: '',
+        name: '',
+        gender: '男',
+        unit: '',
+        position: '',
+        phone: '',
+        trainingType: '入场教育',
+        trainingDate: new Date().toISOString().split('T')[0],
+        trainingContent: '',
+        duration: 0,
+        trainer: '',
+        location: '',
+        remark: '',
+      });
+    }
+  }, [initialData, reset]);
 
   const handleFormSubmit = (data: SafetyTraining) => {
     onSubmit(data);

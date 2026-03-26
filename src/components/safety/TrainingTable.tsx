@@ -2,6 +2,7 @@
 
 import { SafetyTraining } from '@/types/safety';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -10,9 +11,23 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Trash2, Pencil } from 'lucide-react';
 
 interface TrainingTableProps {
   trainings: SafetyTraining[];
+  onEdit?: (training: SafetyTraining) => void;
+  onDelete?: (id: string) => void;
 }
 
 const trainingTypeColors = {
@@ -22,7 +37,7 @@ const trainingTypeColors = {
   '应急演练': 'bg-orange-100 text-orange-800',
 };
 
-export function TrainingTable({ trainings }: TrainingTableProps) {
+export function TrainingTable({ trainings, onEdit, onDelete }: TrainingTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -37,6 +52,7 @@ export function TrainingTable({ trainings }: TrainingTableProps) {
           <TableHead className="min-w-48">培训内容</TableHead>
           <TableHead className="w-20">时长(h)</TableHead>
           <TableHead className="w-20">培训人</TableHead>
+          {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -58,6 +74,48 @@ export function TrainingTable({ trainings }: TrainingTableProps) {
             </TableCell>
             <TableCell>{training.duration}</TableCell>
             <TableCell>{training.trainer}</TableCell>
+            {(onEdit || onDelete) && (
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  {onEdit && (
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8"
+                      onClick={() => onEdit(training)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>确认删除</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            确定要删除「{training.name}」的培训记录吗？此操作无法撤销。
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>取消</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => onDelete(training.id)}
+                          >
+                            删除
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                </div>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>

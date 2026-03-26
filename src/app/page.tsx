@@ -346,7 +346,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <TrainingTable trainings={trainings} />
+                <TrainingTable trainings={trainings} onEdit={handleEditTraining} onDelete={handleDeleteTraining} />
               </CardContent>
             </Card>
           </TabsContent>
