@@ -323,7 +323,7 @@ function SafetyManagementApp() {
                 </div>
               </CardHeader>
               <CardContent>
-                <CheckTable checks={checks} />
+                <CheckTable checks={checks} onDelete={handleDeleteCheck} />
               </CardContent>
             </Card>
           </TabsContent>

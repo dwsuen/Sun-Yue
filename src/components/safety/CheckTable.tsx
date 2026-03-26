@@ -2,6 +2,7 @@
 
 import { SafetyCheck } from '@/types/safety';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -10,12 +11,31 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Trash2 } from 'lucide-react';
 
 interface CheckTableProps {
   checks: SafetyCheck[];
+  onDelete?: (id: string) => void;
 }
 
-export function CheckTable({ checks }: CheckTableProps) {
+export function CheckTable({ checks, onDelete }: CheckTableProps) {
+  const handleDelete = (id: string) => {
+    if (onDelete) {
+      onDelete(id);
+    }
+  };
+
   return (
     <Table>
       <TableHeader>
@@ -28,6 +48,7 @@ export function CheckTable({ checks }: CheckTableProps) {
           <TableHead className="w-32">被检查人单位</TableHead>
           <TableHead className="min-w-32">检查内容</TableHead>
           <TableHead className="min-w-32">整改情况</TableHead>
+          {onDelete && <TableHead className="w-20">操作</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -45,6 +66,34 @@ export function CheckTable({ checks }: CheckTableProps) {
             <TableCell className="max-w-xs truncate" title={check.rectificationRequire || ''}>
               {check.rectificationRequire || '-'}
             </TableCell>
+            {onDelete && (
+              <TableCell>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>确认删除</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        确定要删除这条安全检查记录吗？此操作无法撤销。
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>取消</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        onClick={() => handleDelete(check.id)}
+                      >
+                        删除
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>
