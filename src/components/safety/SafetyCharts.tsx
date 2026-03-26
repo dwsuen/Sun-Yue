@@ -72,6 +72,29 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
       rate: Math.round((data.passed / data.total) * 100),
     }));
 
+  // 安全检查问题数量趋势（按日期）
+  const checkIssueTrendData = Object.entries(
+    checks.reduce((acc, c) => {
+      const date = c.checkDate; // YYYY-MM-DD
+      if (!acc[date]) {
+        acc[date] = { total: 0, issues: 0 };
+      }
+      acc[date].total++;
+      // 不合格的记录算作问题
+      if (c.result === '不合格') {
+        acc[date].issues++;
+      }
+      return acc;
+    }, {} as Record<string, { total: number; issues: number }>)
+  )
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-30) // 最近30条记录
+    .map(([date, data]) => ({
+      date: date.substring(5), // MM-DD
+      total: data.total,
+      issues: data.issues,
+    }));
+
   // 培训统计
   const trainingTypeData = Object.entries(
     trainings.reduce((acc, t) => {
@@ -90,6 +113,38 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* 安全检查问题数量趋势 */}
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="text-lg">安全检查问题数量趋势</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={checkIssueTrendData}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="date" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Line 
+                type="monotone" 
+                dataKey="total" 
+                stroke="#8884d8" 
+                strokeWidth={2} 
+                name="检查总数" 
+              />
+              <Line 
+                type="monotone" 
+                dataKey="issues" 
+                stroke="#ff7300" 
+                strokeWidth={2} 
+                name="问题数量" 
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
       {/* 隐患类型分布 */}
       <Card>
         <CardHeader>
