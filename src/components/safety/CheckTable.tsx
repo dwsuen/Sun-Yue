@@ -22,17 +22,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Pencil } from 'lucide-react';
 
 interface CheckTableProps {
   checks: SafetyCheck[];
+  onEdit?: (check: SafetyCheck) => void;
   onDelete?: (id: string) => void;
 }
 
-export function CheckTable({ checks, onDelete }: CheckTableProps) {
+export function CheckTable({ checks, onEdit, onDelete }: CheckTableProps) {
   const handleDelete = (id: string) => {
     if (onDelete) {
       onDelete(id);
+    }
+  };
+
+  const handleEdit = (check: SafetyCheck) => {
+    if (onEdit) {
+      onEdit(check);
     }
   };
 
@@ -48,7 +55,7 @@ export function CheckTable({ checks, onDelete }: CheckTableProps) {
           <TableHead className="w-32">被检查人单位</TableHead>
           <TableHead className="min-w-32">检查内容</TableHead>
           <TableHead className="min-w-32">整改情况</TableHead>
-          {onDelete && <TableHead className="w-20">操作</TableHead>}
+          {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -66,32 +73,46 @@ export function CheckTable({ checks, onDelete }: CheckTableProps) {
             <TableCell className="max-w-xs truncate" title={check.rectificationRequire || ''}>
               {check.rectificationRequire || '-'}
             </TableCell>
-            {onDelete && (
+            {(onEdit || onDelete) && (
               <TableCell>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
-                      <Trash2 className="h-4 w-4" />
+                <div className="flex items-center gap-1">
+                  {onEdit && (
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8"
+                      onClick={() => handleEdit(check)}
+                    >
+                      <Pencil className="h-4 w-4" />
                     </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>确认删除</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        确定要删除这条安全检查记录吗？此操作无法撤销。
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>取消</AlertDialogCancel>
-                      <AlertDialogAction
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        onClick={() => handleDelete(check.id)}
-                      >
-                        删除
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  )}
+                  {onDelete && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>确认删除</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            确定要删除这条安全检查记录吗？此操作无法撤销。
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>取消</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => handleDelete(check.id)}
+                          >
+                            删除
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                </div>
               </TableCell>
             )}
           </TableRow>

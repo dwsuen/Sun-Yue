@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Dialog,
@@ -33,7 +34,7 @@ const checkResults: CheckResult[] = ['合格', '不合格', '整改后合格'];
 
 export function CheckForm({ open, onClose, onSubmit, initialData, projects }: CheckFormProps) {
   const { register, handleSubmit, setValue, watch, reset } = useForm<SafetyCheck>({
-    defaultValues: initialData || {
+    defaultValues: {
       id: '',
       projectName: '',
       checkType: '日常检查',
@@ -47,6 +48,27 @@ export function CheckForm({ open, onClose, onSubmit, initialData, projects }: Ch
       checkedUnit: '',
     },
   });
+
+  // 当 initialData 变化时重置表单
+  useEffect(() => {
+    if (initialData) {
+      reset(initialData);
+    } else {
+      reset({
+        id: '',
+        projectName: '',
+        checkType: '日常检查',
+        checkDate: new Date().toISOString().split('T')[0],
+        checker: '',
+        checkContent: '',
+        result: '合格',
+        issues: [],
+        rectificationRequire: '',
+        checkedPerson: '',
+        checkedUnit: '',
+      });
+    }
+  }, [initialData, reset]);
 
   const handleFormSubmit = (data: SafetyCheck) => {
     onSubmit(data);
