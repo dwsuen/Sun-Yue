@@ -1,6 +1,6 @@
 'use client';
 
-import { SafetyHazard, SafetyCheck, SafetyTraining, AccidentRecord } from '@/types/safety';
+import { SafetyHazard, SafetyCheck, SafetyTraining, AccidentRecord, TrainingType } from '@/types/safety';
 import {
   BarChart,
   Bar,
@@ -154,7 +154,40 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
     return continuousData.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).map(({ sortKey, ...rest }) => rest);
   })();
 
-  // 培训统计
+  // 培训统计 - 按月份和培训类型
+  const trainingByMonthAndType = (() => {
+    const trainingTypes: TrainingType[] = ['入场教育', '专项培训', '安全交底', '应急演练', '三级安全教育'];
+    
+    // 按月份和类型聚合
+    const monthlyData = trainings.reduce((acc, t) => {
+      const month = t.trainingDate.substring(0, 7); // YYYY-MM
+      if (!acc[month]) {
+        acc[month] = {} as Record<TrainingType, number>;
+        trainingTypes.forEach(type => acc[month][type] = 0);
+      }
+      acc[month][t.trainingType] = (acc[month][t.trainingType] || 0) + 1;
+      return acc;
+    }, {} as Record<string, Record<TrainingType, number>>);
+
+    // 排序并取最近12个月
+    const sortedMonths = Object.keys(monthlyData).sort();
+    const recentMonths = sortedMonths.slice(-12);
+
+    return recentMonths.map(month => {
+      const label = `${parseInt(month.split('-')[1])}月`;
+      return {
+        month: label,
+        fullMonth: month,
+        入场教育: monthlyData[month]['入场教育'] || 0,
+        专项培训: monthlyData[month]['专项培训'] || 0,
+        安全交底: monthlyData[month]['安全交底'] || 0,
+        应急演练: monthlyData[month]['应急演练'] || 0,
+        三级安全教育: monthlyData[month]['三级安全教育'] || 0,
+      };
+    });
+  })();
+
+  // 培训类型分布
   const trainingTypeData = Object.entries(
     trainings.reduce((acc, t) => {
       acc[t.trainingType] = (acc[t.trainingType] || 0) + 1;
@@ -304,10 +337,33 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
         </CardContent>
       </Card>
 
-      {/* 培训人数统计 */}
+      {/* 培训人数趋势（按月份和类型） */}
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="text-lg">培训人数趋势（按月份和类型）</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={trainingByMonthAndType}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="入场教育" stackId="a" fill="#3b82f6" name="入场教育" />
+              <Bar dataKey="专项培训" stackId="a" fill="#8b5cf6" name="专项培训" />
+              <Bar dataKey="安全交底" stackId="a" fill="#22c55e" name="安全交底" />
+              <Bar dataKey="应急演练" stackId="a" fill="#f97316" name="应急演练" />
+              <Bar dataKey="三级安全教育" stackId="a" fill="#ef4444" name="三级安全教育" />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+
+      {/* 培训类型分布 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">培训人数统计（按类型）</CardTitle>
+          <CardTitle className="text-lg">培训类型分布</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={250}>
