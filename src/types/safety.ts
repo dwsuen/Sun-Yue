@@ -43,7 +43,7 @@ export interface SafetyCheck {
 }
 
 // 安全培训类型
-export type TrainingType = '入场教育' | '专项培训' | '安全交底' | '应急演练';
+export type TrainingType = '入场教育' | '专项培训' | '安全交底' | '应急演练' | '三级安全教育';
 
 // 安全培训记录（以个人为单位）
 export interface SafetyTraining {

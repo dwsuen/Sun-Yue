@@ -28,7 +28,7 @@ interface TrainingFormProps {
   initialData?: SafetyTraining;
 }
 
-const trainingTypes: TrainingType[] = ['入场教育', '专项培训', '安全交底', '应急演练'];
+const trainingTypes: TrainingType[] = ['入场教育', '专项培训', '安全交底', '应急演练', '三级安全教育'];
 
 export function TrainingForm({ open, onClose, onSubmit, initialData }: TrainingFormProps) {
   const { register, handleSubmit, setValue, watch, reset } = useForm<SafetyTraining>({

@@ -35,6 +35,7 @@ const trainingTypeColors = {
   '专项培训': 'bg-purple-100 text-purple-800',
   '安全交底': 'bg-green-100 text-green-800',
   '应急演练': 'bg-orange-100 text-orange-800',
+  '三级安全教育': 'bg-red-100 text-red-800',
 };
 
 export function TrainingTable({ trainings, onEdit, onDelete }: TrainingTableProps) {
