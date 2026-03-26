@@ -107,17 +107,18 @@ export function SafetyCharts({ hazards, checks, trainings, accidents }: SafetyCh
     }, {} as Record<string, { total: number; issues: number }>);
 
     // 按周标识排序（年-周），取最近12周，从小到大显示
-    return Object.entries(weeklyData)
+    const sorted = Object.entries(weeklyData)
       .sort(([a], [b]) => a.localeCompare(b)) // 按年-周排序
-      .slice(-12) // 最近12周
-      .map(([weekKey, data]) => {
-        const weekNum = parseInt(weekKey.split('-')[1]);
-        return {
-          week: `第${weekNum}周`,
-          total: data.total,
-          issues: data.issues,
-        };
-      });
+      .slice(-12); // 最近12周
+    
+    return sorted.map(([weekKey, data]) => {
+      const weekNum = parseInt(weekKey.split('-')[1]);
+      return {
+        week: `第${weekNum}周`,
+        total: data.total,
+        issues: data.issues,
+      };
+    }); // 已按年-周从小到大排序，无需再排序
   })();
 
   // 培训统计
