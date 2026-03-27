@@ -231,6 +231,26 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
   // HSE考核总金额
   const totalAmount = hseAssessments.reduce((sum, a) => sum + (a.amount || 0), 0);
 
+  // 按考核对象分组的违章类型统计
+  const assessmentByTargetGroup = Object.entries(
+    hseAssessments.reduce((acc, a) => {
+      const target = a.targetName;
+      if (!acc[target]) {
+        acc[target] = {};
+      }
+      const violationType = a.violationType || '其他';
+      acc[target][violationType] = (acc[target][violationType] || 0) + 1;
+      return acc;
+    }, {} as Record<string, Record<string, number>>)
+  ).map(([targetName, violationTypes]) => ({
+    targetName,
+    data: Object.entries(violationTypes).map(([name, value]) => ({ name, value })),
+    total: Object.values(violationTypes).reduce((sum, v) => sum + v, 0),
+    amount: hseAssessments
+      .filter(a => a.targetName === targetName)
+      .reduce((sum, a) => sum + (a.amount || 0), 0),
+  }));
+
   // 违章类型颜色映射
   const violationTypeColors: Record<string, string> = {
     '违章指挥': '#ef4444',
@@ -443,80 +463,73 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
           {/* HSE考核 - 嵌套饼图 + 金额统计 */}
           <Card className="lg:col-span-2">
             <CardContent className="pt-6">
-              <div className="flex flex-col lg:flex-row items-start gap-8">
-                {/* 左侧：饼图 + 考核对象 */}
-                <div className="flex flex-col items-center flex-shrink-0">
-                  <ResponsiveContainer width={240} height={240}>
-                    <PieChart>
-                      <Pie
-                        data={assessmentByViolationType}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={50}
-                        outerRadius={100}
-                        paddingAngle={2}
-                        dataKey="value"
-                      >
-                        {assessmentByViolationType.map((entry, index) => (
-                          <Cell 
-                            key={`cell-${index}`} 
-                            fill={violationTypeColors[entry.name] || '#6b7280'} 
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip 
-                        formatter={(value: number, name: string, props: any) => {
-                          const payload = props.payload;
-                          return [`${value} 次`, payload.name];
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  {/* 考核对象 */}
-                  {assessmentByTarget.length > 0 && (
-                    <div className="mt-2 text-center">
-                      <p className="text-xs text-gray-500 mb-1">考核对象</p>
-                      <div className="flex flex-wrap justify-center gap-1">
-                        {assessmentByTarget.map((item, index) => (
-                          <span 
-                            key={index} 
-                            className="inline-block px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded"
+              <div className="flex flex-col gap-6">
+                {/* 饼图区域 - 每个考核对象一个饼图 */}
+                <div className="flex flex-wrap justify-center gap-6">
+                  {assessmentByTargetGroup.map((group) => (
+                    <div key={group.targetName} className="flex flex-col items-center">
+                      <ResponsiveContainer width={180} height={180}>
+                        <PieChart>
+                          <Pie
+                            data={group.data}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={35}
+                            outerRadius={70}
+                            paddingAngle={2}
+                            dataKey="value"
                           >
-                            {item.name}
-                          </span>
-                        ))}
-                      </div>
+                            {group.data.map((entry, index) => (
+                              <Cell 
+                                key={`cell-${index}`} 
+                                fill={violationTypeColors[entry.name] || '#6b7280'} 
+                              />
+                            ))}
+                          </Pie>
+                          <Tooltip 
+                            formatter={(value: number, name: string, props: any) => {
+                              const payload = props.payload;
+                              return [`${value} 次`, payload.name];
+                            }}
+                          />
+                        </PieChart>
+                      </ResponsiveContainer>
+                      {/* 考核对象名称 */}
+                      <p className="text-sm font-medium text-gray-700 text-center">{group.targetName}</p>
+                      <p className="text-xs text-gray-500">{group.total} 次 · {Math.round(group.amount).toLocaleString()} 元</p>
                     </div>
-                  )}
+                  ))}
                 </div>
 
-                {/* 右侧：金额统计 */}
-                <div className="flex-1 min-w-0 pt-4">
-                  <div className="mb-5">
+                {/* 金额统计 */}
+                <div className="flex items-start gap-8 pt-4 border-t">
+                  <div className="flex-shrink-0">
                     <p className="text-sm text-gray-500">考核总金额</p>
                     <p className="text-2xl font-bold text-red-600">{totalAmount.toLocaleString()} 元</p>
                   </div>
-                  <div className="space-y-3">
-                    <p className="text-sm font-medium text-gray-700">违章类型金额明细</p>
-                    {amountByViolationType.map((item) => (
-                      <div key={item.name} className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div 
-                            className="w-3 h-3 rounded-full" 
-                            style={{ backgroundColor: violationTypeColors[item.name] || '#6b7280' }} 
-                          />
-                          <span className="text-sm">{item.name}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-700 mb-3">违章类型金额明细</p>
+                    <div className="space-y-2">
+                      {amountByViolationType.map((item) => (
+                        <div key={item.name} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <div 
+                              className="w-3 h-3 rounded-full" 
+                              style={{ backgroundColor: violationTypeColors[item.name] || '#6b7280' }} 
+                            />
+                            <span className="text-sm">{item.name}</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-sm font-semibold text-red-600">
+                              {item.value.toLocaleString()} 元
+                            </span>
+                            <span className="text-xs text-gray-400 ml-2">
+                              ({totalAmount > 0 ? ((item.value / totalAmount) * 100).toFixed(1) : 0}%)
+                            </span>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className="text-sm font-semibold text-red-600">
-                            {item.value.toLocaleString()} 元
-                          </span>
-                          <span className="text-xs text-gray-400 ml-2">
-                            ({totalAmount > 0 ? ((item.value / totalAmount) * 100).toFixed(1) : 0}%)
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
