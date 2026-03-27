@@ -271,8 +271,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     '其他': '#6b7280',
   };
 
-  // 隐患数量趋势（按周统计）
-  const hazardTrendByWeek = (() => {
+  // 隐患数量趋势（按周统计，按责任单位分组）
+  const hazardTrendByUnit = (() => {
     // 辅助函数：获取ISO周数
     const getISOWeek = (dateStr: string): number => {
       const date = new Date(dateStr);
@@ -291,17 +291,24 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       return `${year}-${week.toString().padStart(2, '0')}`;
     };
 
-    // 按周聚合数据
-    const weeklyData = hazards.reduce((acc, h) => {
+    // 获取所有责任单位
+    const units = [...new Set(hazards.map(h => h.rectificationUnit || '未指定'))];
+    
+    // 按周和责任单位聚合数据
+    const weeklyDataByUnit = hazards.reduce((acc, h) => {
       const weekKey = getWeekKey(h.discoverDate);
-      acc[weekKey] = (acc[weekKey] || 0) + 1;
+      const unit = h.rectificationUnit || '未指定';
+      if (!acc[weekKey]) {
+        acc[weekKey] = {};
+      }
+      acc[weekKey][unit] = (acc[weekKey][unit] || 0) + 1;
       return acc;
-    }, {} as Record<string, number>);
+    }, {} as Record<string, Record<string, number>>);
 
     // 按周标识排序
-    const sorted = Object.entries(weeklyData).sort(([a], [b]) => a.localeCompare(b));
+    const sorted = Object.entries(weeklyDataByUnit).sort(([a], [b]) => a.localeCompare(b));
     
-    if (sorted.length === 0) return [];
+    if (sorted.length === 0) return { data: [], units: [] };
     
     // 取最近12周
     const recentSorted = sorted.slice(-12);
@@ -312,18 +319,20 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     const [endYear, endWeek] = endWeekKey.split('-').map(Number);
     
     // 生成连续的周序列
-    const continuousData: { week: string; count: number; sortKey: string }[] = [];
+    const continuousData: { week: string; sortKey: string; byUnit: Record<string, number> }[] = [];
     let currentYear = startYear;
     let currentWeek = startWeek;
     
     while (currentYear < endYear || (currentYear === endYear && currentWeek <= endWeek)) {
       const weekKey = `${currentYear}-${currentWeek.toString().padStart(2, '0')}`;
+      const unitData = weeklyDataByUnit[weekKey] || {};
+      
       const weekLabel = `${currentYear}年第${currentWeek}周`;
       
       continuousData.push({
         week: weekLabel,
-        count: weeklyData[weekKey] || 0,
         sortKey: weekKey,
+        byUnit: unitData,
       });
       
       currentWeek++;
@@ -333,7 +342,18 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       }
     }
     
-    return continuousData.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).map(({ sortKey, ...rest }) => rest);
+    // 转换为图表数据格式
+    const data = continuousData
+      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+      .map(({ week, byUnit }) => {
+        const row: Record<string, string | number> = { week };
+        units.forEach(unit => {
+          row[unit] = byUnit[unit] || 0;
+        });
+        return row;
+      });
+    
+    return { data, units };
   })();
 
   return (
@@ -437,21 +457,25 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       {/* 隐患数量趋势 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">隐患数量趋势（按周统计）</CardTitle>
+          <CardTitle className="text-lg">隐患数量趋势（按责任单位分周统计）</CardTitle>
         </CardHeader>
         <CardContent>
-          {hazardTrendByWeek.length > 0 ? (
+          {hazardTrendByUnit.units.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={hazardTrendByWeek}>
+              <BarChart data={hazardTrendByUnit.data}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="week" tick={{ fontSize: 12 }} />
                 <YAxis />
                 <Tooltip />
-                <Bar 
-                  dataKey="count" 
-                  fill="#ffc658" 
-                  name="隐患数量" 
-                />
+                <Legend />
+                {hazardTrendByUnit.units.map((unit, index) => (
+                  <Bar 
+                    key={unit}
+                    dataKey={unit} 
+                    fill={COLORS[index % COLORS.length]} 
+                    name={unit} 
+                  />
+                ))}
               </BarChart>
             </ResponsiveContainer>
           ) : (
