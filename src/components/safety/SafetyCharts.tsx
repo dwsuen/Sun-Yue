@@ -443,18 +443,18 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
           {/* HSE考核 - 嵌套饼图 + 金额统计 */}
           <Card className="lg:col-span-2">
             <CardContent className="pt-6">
-              <div className="flex flex-col lg:flex-row items-center gap-6">
+              <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8">
                 {/* 嵌套饼图 */}
                 <div className="flex-shrink-0">
-                  <ResponsiveContainer width={320} height={280}>
+                  <ResponsiveContainer width={280} height={260}>
                     <PieChart>
                       {/* 外环 - 考核对象 */}
                       <Pie
                         data={assessmentByTarget}
                         cx="50%"
                         cy="50%"
-                        innerRadius={80}
-                        outerRadius={120}
+                        innerRadius={70}
+                        outerRadius={110}
                         paddingAngle={2}
                         dataKey="value"
                       >
@@ -467,8 +467,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                         data={assessmentByViolationType}
                         cx="50%"
                         cy="50%"
-                        innerRadius={40}
-                        outerRadius={75}
+                        innerRadius={35}
+                        outerRadius={65}
                         paddingAngle={2}
                         dataKey="value"
                       >
@@ -490,13 +490,13 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                 </div>
 
                 {/* 金额统计 */}
-                <div className="flex-1 min-w-0">
-                  <div className="mb-4">
+                <div className="flex-1 min-w-0 lg:pt-4">
+                  <div className="mb-5">
                     <p className="text-sm text-gray-500">考核总金额</p>
-                    <p className="text-3xl font-bold text-red-600">{totalAmount.toLocaleString()} 元</p>
+                    <p className="text-2xl font-bold text-red-600">{totalAmount.toLocaleString()} 元</p>
                   </div>
                   <div className="space-y-3">
-                    <p className="text-sm font-medium text-gray-700 mb-2">违章类型金额明细</p>
+                    <p className="text-sm font-medium text-gray-700">违章类型金额明细</p>
                     {amountByViolationType.map((item) => (
                       <div key={item.name} className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
