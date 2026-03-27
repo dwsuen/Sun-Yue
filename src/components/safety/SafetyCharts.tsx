@@ -475,7 +475,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                   {/* 被考核单位 */}
                   {assessmentByTarget.length > 0 && (
                     <div className="mt-2 text-center">
-                      <p className="text-xs text-gray-500 mb-1">被考核单位</p>
+                      <p className="text-xs text-gray-500 mb-1">考核对象</p>
                       <div className="flex flex-wrap justify-center gap-1">
                         {assessmentByTarget.map((item, index) => (
                           <span 
