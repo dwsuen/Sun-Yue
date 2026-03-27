@@ -487,17 +487,6 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                       />
                     </PieChart>
                   </ResponsiveContainer>
-                  {/* 图例说明 */}
-                  <div className="flex justify-center gap-4 mt-2 text-xs">
-                    <div className="flex items-center gap-1">
-                      <div className="w-3 h-3 rounded-full bg-gray-300 border-2 border-gray-400" />
-                      <span>外环：考核对象</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <div className="w-3 h-3 rounded-full bg-gray-400" />
-                      <span>内环：违章类型</span>
-                    </div>
-                  </div>
                 </div>
 
                 {/* 金额统计 */}
