@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
       rectificationMeasure: item.rectification_measure,
       rectificationDeadline: item.rectification_deadline,
       rectificationPerson: item.rectification_person,
+      rectificationUnit: item.rectification_unit,
       completeDate: item.complete_date,
       images: item.images,
     })) || [];
@@ -68,6 +69,7 @@ export async function POST(request: NextRequest) {
         rectification_measure: body.rectificationMeasure,
         rectification_deadline: body.rectificationDeadline,
         rectification_person: body.rectificationPerson,
+        rectification_unit: body.rectificationUnit,
         complete_date: body.completeDate,
         images: body.images,
       })
@@ -92,6 +94,7 @@ export async function POST(request: NextRequest) {
         rectificationMeasure: data.rectification_measure,
         rectificationDeadline: data.rectification_deadline,
         rectificationPerson: data.rectification_person,
+        rectificationUnit: data.rectification_unit,
         completeDate: data.complete_date,
         images: data.images,
       }
@@ -122,6 +125,7 @@ export async function PUT(request: NextRequest) {
         rectification_measure: body.rectificationMeasure,
         rectification_deadline: body.rectificationDeadline,
         rectification_person: body.rectificationPerson,
+        rectification_unit: body.rectificationUnit,
         complete_date: body.completeDate,
         images: body.images,
         updated_at: new Date().toISOString(),
@@ -148,6 +152,7 @@ export async function PUT(request: NextRequest) {
         rectificationMeasure: data.rectification_measure,
         rectificationDeadline: data.rectification_deadline,
         rectificationPerson: data.rectification_person,
+        rectificationUnit: data.rectification_unit,
         completeDate: data.complete_date,
         images: data.images,
       }

@@ -17,6 +17,7 @@ export interface SafetyHazard {
   rectificationMeasure: string;
   rectificationDeadline: string;
   rectificationPerson: string;
+  rectificationUnit?: string; // 隐患处理责任单位
   completeDate?: string;
   images?: string[];
 }

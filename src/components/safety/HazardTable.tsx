@@ -44,6 +44,7 @@ export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
           <TableHead className="min-w-48">描述</TableHead>
           <TableHead className="w-24">发现日期</TableHead>
           <TableHead className="w-20">发现人</TableHead>
+          <TableHead className="w-28">责任单位</TableHead>
           <TableHead className="w-20">状态</TableHead>
           {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
         </TableRow>
@@ -63,6 +64,9 @@ export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
             </TableCell>
             <TableCell>{hazard.discoverDate}</TableCell>
             <TableCell>{hazard.discoverer}</TableCell>
+            <TableCell className="max-w-[120px] truncate" title={hazard.rectificationUnit}>
+              {hazard.rectificationUnit || '-'}
+            </TableCell>
             <TableCell>
               <Badge className={statusColors[hazard.status]}>
                 {hazard.status}

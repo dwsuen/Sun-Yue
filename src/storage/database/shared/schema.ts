@@ -44,6 +44,7 @@ export const safetyHazards = pgTable(
     rectificationMeasure: text("rectification_measure"),
     rectificationDeadline: varchar("rectification_deadline", { length: 20 }),
     rectificationPerson: varchar("rectification_person", { length: 100 }),
+    rectificationUnit: varchar("rectification_unit", { length: 255 }),
     completeDate: varchar("complete_date", { length: 20 }),
     images: jsonb("images"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),

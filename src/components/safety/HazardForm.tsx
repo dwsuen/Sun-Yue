@@ -48,6 +48,7 @@ export function HazardForm({ open, onClose, onSubmit, initialData, projects }: H
       rectificationMeasure: '',
       rectificationDeadline: '',
       rectificationPerson: '',
+      rectificationUnit: '',
     },
   });
 
@@ -70,6 +71,7 @@ export function HazardForm({ open, onClose, onSubmit, initialData, projects }: H
           rectificationMeasure: '',
           rectificationDeadline: '',
           rectificationPerson: '',
+          rectificationUnit: '',
         });
       }
     }
@@ -217,6 +219,11 @@ export function HazardForm({ open, onClose, onSubmit, initialData, projects }: H
               <Label htmlFor="rectificationPerson">整改责任人</Label>
               <Input {...register('rectificationPerson')} placeholder="负责整改的人员" />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="rectificationUnit">隐患处理责任单位</Label>
+            <Input {...register('rectificationUnit')} placeholder="负责处理隐患的单位" />
           </div>
 
           {watch('status') === '已整改' || watch('status') === '已验收' ? (
