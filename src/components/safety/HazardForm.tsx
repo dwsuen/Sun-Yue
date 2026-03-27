@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Dialog,
@@ -50,6 +50,30 @@ export function HazardForm({ open, onClose, onSubmit, initialData, projects }: H
       rectificationPerson: '',
     },
   });
+
+  // 当 initialData 或 open 改变时重置表单
+  useEffect(() => {
+    if (open) {
+      if (initialData) {
+        reset(initialData);
+      } else {
+        reset({
+          id: `HZ${Date.now()}`,
+          projectName: '',
+          category: '其他',
+          level: '一般',
+          description: '',
+          location: '',
+          discoverDate: new Date().toISOString().split('T')[0],
+          discoverer: '',
+          status: '待整改',
+          rectificationMeasure: '',
+          rectificationDeadline: '',
+          rectificationPerson: '',
+        });
+      }
+    }
+  }, [open, initialData, reset]);
 
   const handleFormSubmit = (data: SafetyHazard) => {
     onSubmit(data);
