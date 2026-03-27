@@ -73,8 +73,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       rate: Math.round((data.passed / data.total) * 100),
     }));
 
-  // 安全检查问题数量趋势（按周统计）
-  const checkIssueTrendData = (() => {
+  // 安全检查问题数量趋势（按周统计，按被检查单位分组）
+  const checkIssueTrendByUnit = (() => {
     // 辅助函数：获取ISO周数（一年中的第几周，符合法定日历）
     const getISOWeek = (dateStr: string): number => {
       const date = new Date(dateStr);
@@ -93,25 +93,31 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       return `${year}-${week.toString().padStart(2, '0')}`;
     };
 
-    // 按周聚合数据
-    const weeklyData = checks.reduce((acc, c) => {
+    // 获取所有被检查单位
+    const units = [...new Set(checks.map(c => c.checkedUnit || '未指定'))];
+    
+    // 按周和单位聚合数据
+    const weeklyDataByUnit = checks.reduce((acc, c) => {
       const weekKey = getWeekKey(c.checkDate);
+      const unit = c.checkedUnit || '未指定';
       if (!acc[weekKey]) {
-        acc[weekKey] = { total: 0, issues: 0 };
+        acc[weekKey] = {};
       }
-      acc[weekKey].total++;
-      // 不合格的记录算作问题
+      if (!acc[weekKey][unit]) {
+        acc[weekKey][unit] = { total: 0, issues: 0 };
+      }
+      acc[weekKey][unit].total++;
       if (c.result === '不合格') {
-        acc[weekKey].issues++;
+        acc[weekKey][unit].issues++;
       }
       return acc;
-    }, {} as Record<string, { total: number; issues: number }>);
+    }, {} as Record<string, Record<string, { total: number; issues: number }>>);
 
-    // 按周标识排序，填充缺失的周，确保周数连续
-    const sorted = Object.entries(weeklyData)
+    // 按周标识排序
+    const sorted = Object.entries(weeklyDataByUnit)
       .sort(([a], [b]) => a.localeCompare(b));
     
-    if (sorted.length === 0) return [];
+    if (sorted.length === 0) return { data: [], units: [] };
     
     // 取最近12周的数据范围
     const recentSorted = sorted.slice(-12);
@@ -122,26 +128,23 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     const [startYear, startWeek] = startWeekKey.split('-').map(Number);
     const [endYear, endWeek] = endWeekKey.split('-').map(Number);
     
-    // 生成连续的周序列（按年-周顺序，确保从小到大）
-    const continuousData: { week: string; total: number; issues: number; sortKey: string }[] = [];
+    // 生成连续的周序列
+    const continuousData: { week: string; sortKey: string; byUnit: Record<string, { total: number; issues: number }> }[] = [];
     let currentYear = startYear;
     let currentWeek = startWeek;
     
     while (currentYear < endYear || (currentYear === endYear && currentWeek <= endWeek)) {
       const weekKey = `${currentYear}-${currentWeek.toString().padStart(2, '0')}`;
-      const data = weeklyData[weekKey] || { total: 0, issues: 0 };
+      const unitData = weeklyDataByUnit[weekKey] || {};
       
-      // 显示格式：年份+周数
       const weekLabel = `${currentYear}年第${currentWeek}周`;
       
       continuousData.push({
         week: weekLabel,
-        total: data.total,
-        issues: data.issues,
         sortKey: weekKey,
+        byUnit: unitData,
       });
       
-      // 移动到下一周
       currentWeek++;
       if (currentWeek > 53) {
         currentWeek = 1;
@@ -149,8 +152,19 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       }
     }
     
-    // 再次确保按 sortKey 排序（从小到大）
-    return continuousData.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).map(({ sortKey, ...rest }) => rest);
+    // 转换为图表数据格式
+    const data = continuousData
+      .sort((a, b) => a.sortKey.localeCompare(b.sortKey))
+      .map(({ week, byUnit }) => {
+        const row: Record<string, string | number> = { week };
+        units.forEach(unit => {
+          row[`${unit}_total`] = byUnit[unit]?.total || 0;
+          row[`${unit}_issues`] = byUnit[unit]?.issues || 0;
+        });
+        return row;
+      });
+    
+    return { data, units };
   })();
 
   // 培训统计 - 按月份和培训类型
@@ -270,32 +284,34 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       {/* 安全检查问题数量趋势 */}
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle className="text-lg">安全检查问题数量趋势（按周统计）</CardTitle>
+          <CardTitle className="text-lg">安全检查问题数量趋势（按被检查单位分周统计）</CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={checkIssueTrendData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="week" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line 
-                type="monotone" 
-                dataKey="total" 
-                stroke="#8884d8" 
-                strokeWidth={2} 
-                name="检查总数" 
-              />
-              <Line 
-                type="monotone" 
-                dataKey="issues" 
-                stroke="#ff7300" 
-                strokeWidth={2} 
-                name="问题数量" 
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          {checkIssueTrendByUnit.units.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={checkIssueTrendByUnit.data}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="week" tick={{ fontSize: 12 }} />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                {checkIssueTrendByUnit.units.map((unit, index) => (
+                  <Line 
+                    key={unit}
+                    type="monotone" 
+                    dataKey={`${unit}_issues`} 
+                    stroke={COLORS[index % COLORS.length]} 
+                    strokeWidth={2} 
+                    name={`${unit} 问题数`} 
+                  />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex items-center justify-center h-[300px] text-gray-400">
+              暂无数据
+            </div>
+          )}
         </CardContent>
       </Card>
 
