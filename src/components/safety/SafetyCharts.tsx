@@ -346,23 +346,21 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
         <CardContent>
           {checkIssueTrendByUnit.units.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={checkIssueTrendByUnit.data}>
+              <BarChart data={checkIssueTrendByUnit.data}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="week" tick={{ fontSize: 12 }} />
                 <YAxis />
                 <Tooltip />
                 <Legend />
                 {checkIssueTrendByUnit.units.map((unit, index) => (
-                  <Line 
+                  <Bar 
                     key={unit}
-                    type="monotone" 
                     dataKey={`${unit}_issues`} 
-                    stroke={COLORS[index % COLORS.length]} 
-                    strokeWidth={2} 
+                    fill={COLORS[index % COLORS.length]} 
                     name={`${unit} 问题数`} 
                   />
                 ))}
-              </LineChart>
+              </BarChart>
             </ResponsiveContainer>
           ) : (
             <div className="flex items-center justify-center h-[300px] text-gray-400">
@@ -444,19 +442,17 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
         <CardContent>
           {hazardTrendByWeek.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={hazardTrendByWeek}>
+              <BarChart data={hazardTrendByWeek}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="week" tick={{ fontSize: 12 }} />
                 <YAxis />
                 <Tooltip />
-                <Line 
-                  type="monotone" 
+                <Bar 
                   dataKey="count" 
-                  stroke="#ffc658" 
-                  strokeWidth={2} 
+                  fill="#ffc658" 
                   name="隐患数量" 
                 />
-              </LineChart>
+              </BarChart>
             </ResponsiveContainer>
           ) : (
             <div className="flex items-center justify-center h-[250px] text-gray-400">
