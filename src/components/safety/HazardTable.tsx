@@ -2,6 +2,7 @@
 
 import { SafetyHazard } from '@/types/safety';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -10,9 +11,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Pencil, Trash2 } from 'lucide-react';
 
 interface HazardTableProps {
   hazards: SafetyHazard[];
+  onEdit?: (hazard: SafetyHazard) => void;
+  onDelete?: (id: string) => void;
 }
 
 const levelColors = {
@@ -29,7 +33,7 @@ const statusColors = {
   '已验收': 'bg-blue-100 text-blue-800',
 };
 
-export function HazardTable({ hazards }: HazardTableProps) {
+export function HazardTable({ hazards, onEdit, onDelete }: HazardTableProps) {
   return (
     <Table>
       <TableHeader>
@@ -40,6 +44,7 @@ export function HazardTable({ hazards }: HazardTableProps) {
           <TableHead className="min-w-48">描述</TableHead>
           <TableHead className="w-24">发现日期</TableHead>
           <TableHead className="w-20">状态</TableHead>
+          {(onEdit || onDelete) && <TableHead className="w-24">操作</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -61,6 +66,33 @@ export function HazardTable({ hazards }: HazardTableProps) {
                 {hazard.status}
               </Badge>
             </TableCell>
+            {(onEdit || onDelete) && (
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  {onEdit && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onEdit(hazard)}
+                      title="编辑"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onDelete(hazard.id)}
+                      title="删除"
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>
