@@ -456,8 +456,6 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                         outerRadius={100}
                         paddingAngle={2}
                         dataKey="value"
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        labelLine={false}
                       >
                         {assessmentByViolationType.map((entry, index) => (
                           <Cell 
