@@ -131,10 +131,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       const weekKey = `${currentYear}-${currentWeek.toString().padStart(2, '0')}`;
       const data = weeklyData[weekKey] || { total: 0, issues: 0 };
       
-      // 显示格式：同年只显示周数，跨年显示年份
-      const weekLabel = startYear === endYear 
-        ? `第${currentWeek}周` 
-        : `${currentYear}年第${currentWeek}周`;
+      // 显示格式：年份+周数
+      const weekLabel = `${currentYear}年第${currentWeek}周`;
       
       continuousData.push({
         week: weekLabel,
