@@ -427,108 +427,114 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
         </CardContent>
       </Card>
 
-      {/* HSE考核统计 - 按考核对象分布 */}
+      {/* HSE考核统计区块 */}
       {hseAssessments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">HSE考核 - 考核对象分布</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChart>
-                <Pie
-                  data={assessmentByTarget}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name.length > 6 ? name.slice(0, 6) + '...' : name} ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {assessmentByTarget.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      )}
+        <>
+          <div className="lg:col-span-2 flex items-center pt-4">
+            <h3 className="text-lg font-semibold text-gray-800">HSE考核统计</h3>
+            <div className="flex-1 h-px bg-gray-200 ml-4" />
+          </div>
 
-      {/* HSE考核统计 - 按违章类型分布 */}
-      {assessmentByViolationType.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">HSE考核 - 违章类型分布</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChart>
-                <Pie
-                  data={assessmentByViolationType}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  <Cell fill="#ef4444" /> {/* 违章指挥 - 红色 */}
-                  <Cell fill="#f97316" /> {/* 违章操作 - 橙色 */}
-                  <Cell fill="#eab308" /> {/* 违反劳动纪律 - 黄色 */}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      )}
+          {/* HSE考核 - 考核对象分布 */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">考核对象分布</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie
+                    data={assessmentByTarget}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name.length > 6 ? name.slice(0, 6) + '...' : name} ${(percent * 100).toFixed(0)}%`}
+                    outerRadius={60}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {assessmentByTarget.map((_, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
 
-      {/* HSE考核统计 - 考核金额排名（按考核对象） */}
-      {hseAssessments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">HSE考核 - 考核金额排名（前10）</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={amountByTarget} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(value: number) => `${value.toLocaleString()} 元`} />
-                <Bar dataKey="value" fill="#ef4444" name="考核金额" />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      )}
+          {/* HSE考核 - 违章类型分布 */}
+          {assessmentByViolationType.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">违章类型分布</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie
+                      data={assessmentByViolationType}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                      outerRadius={60}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      <Cell fill="#ef4444" />
+                      <Cell fill="#f97316" />
+                      <Cell fill="#eab308" />
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          )}
 
-      {/* HSE考核统计 - 按违章类型金额汇总 */}
-      {amountByViolationType.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">HSE考核 - 违章类型金额汇总</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={amountByViolationType}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip formatter={(value: number) => `${value.toLocaleString()} 元`} />
-                <Bar dataKey="value" name="考核金额">
-                  <Cell fill="#ef4444" />
-                  <Cell fill="#f97316" />
-                  <Cell fill="#eab308" />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+          {/* HSE考核 - 考核金额排名 */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-base">考核金额排名（前10）</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={amountByTarget} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis type="number" />
+                  <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
+                  <Tooltip formatter={(value: number) => `${value.toLocaleString()} 元`} />
+                  <Bar dataKey="value" fill="#ef4444" name="考核金额" />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* HSE考核 - 违章类型金额汇总 */}
+          {amountByViolationType.length > 0 && (
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle className="text-base">违章类型金额汇总</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={amountByViolationType}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip formatter={(value: number) => `${value.toLocaleString()} 元`} />
+                    <Bar dataKey="value" name="考核金额">
+                      <Cell fill="#ef4444" />
+                      <Cell fill="#f97316" />
+                      <Cell fill="#eab308" />
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          )}
+        </>
       )}
     </div>
   );
