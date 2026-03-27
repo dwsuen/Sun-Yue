@@ -472,6 +472,22 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                       />
                     </PieChart>
                   </ResponsiveContainer>
+                  {/* 被考核单位 */}
+                  {assessmentByTarget.length > 0 && (
+                    <div className="mt-2 text-center">
+                      <p className="text-xs text-gray-500 mb-1">被考核单位</p>
+                      <div className="flex flex-wrap justify-center gap-1">
+                        {assessmentByTarget.map((item, index) => (
+                          <span 
+                            key={index} 
+                            className="inline-block px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded"
+                          >
+                            {item.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* 金额统计 */}
