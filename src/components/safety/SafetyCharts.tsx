@@ -444,37 +444,24 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
           <Card className="lg:col-span-2">
             <CardContent className="pt-6">
               <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8">
-                {/* 嵌套饼图 */}
+                {/* 饼图 - 违章类型 */}
                 <div className="flex-shrink-0">
-                  <ResponsiveContainer width={280} height={260}>
+                  <ResponsiveContainer width={240} height={240}>
                     <PieChart>
-                      {/* 外环 - 考核对象 */}
-                      <Pie
-                        data={assessmentByTarget}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={70}
-                        outerRadius={110}
-                        paddingAngle={2}
-                        dataKey="value"
-                      >
-                        {assessmentByTarget.map((_, index) => (
-                          <Cell key={`outer-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      {/* 内环 - 违章类型 */}
                       <Pie
                         data={assessmentByViolationType}
                         cx="50%"
                         cy="50%"
-                        innerRadius={35}
-                        outerRadius={65}
+                        innerRadius={50}
+                        outerRadius={100}
                         paddingAngle={2}
                         dataKey="value"
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        labelLine={false}
                       >
                         {assessmentByViolationType.map((entry, index) => (
                           <Cell 
-                            key={`inner-${index}`} 
+                            key={`cell-${index}`} 
                             fill={violationTypeColors[entry.name] || '#6b7280'} 
                           />
                         ))}
