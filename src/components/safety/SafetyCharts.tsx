@@ -209,30 +209,35 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     hseAssessments.reduce((acc, a) => {
       if (a.violationType) {
         acc[a.violationType] = (acc[a.violationType] || 0) + 1;
+      } else {
+        acc['其他'] = (acc['其他'] || 0) + 1;
       }
       return acc;
     }, {} as Record<string, number>)
   ).map(([name, value]) => ({ name, value }));
-
-  // HSE考核统计 - 按考核对象的金额汇总
-  const amountByTarget = Object.entries(
-    hseAssessments.reduce((acc, a) => {
-      acc[a.targetName] = (acc[a.targetName] || 0) + (a.amount || 0);
-      return acc;
-    }, {} as Record<string, number>)
-  ).map(([name, value]) => ({ name, value: Math.round(value) }))
-   .sort((a, b) => b.value - a.value)
-   .slice(0, 10); // 取前10名
 
   // HSE考核统计 - 按违章类型的金额汇总
   const amountByViolationType = Object.entries(
     hseAssessments.reduce((acc, a) => {
       if (a.violationType) {
         acc[a.violationType] = (acc[a.violationType] || 0) + (a.amount || 0);
+      } else {
+        acc['其他'] = (acc['其他'] || 0) + (a.amount || 0);
       }
       return acc;
     }, {} as Record<string, number>)
   ).map(([name, value]) => ({ name, value: Math.round(value) }));
+
+  // HSE考核总金额
+  const totalAmount = hseAssessments.reduce((sum, a) => sum + (a.amount || 0), 0);
+
+  // 违章类型颜色映射
+  const violationTypeColors: Record<string, string> = {
+    '违章指挥': '#ef4444',
+    '违章操作': '#f97316',
+    '违反劳动纪律': '#eab308',
+    '其他': '#6b7280',
+  };
 
   // 各项目隐患数量
   const projectHazardData = Object.entries(
@@ -435,105 +440,98 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
             <div className="flex-1 h-px bg-gray-200 ml-4" />
           </div>
 
-          {/* HSE考核 - 考核对象分布 */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">考核对象分布</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie
-                    data={assessmentByTarget}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) => `${name.length > 6 ? name.slice(0, 6) + '...' : name} ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={60}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {assessmentByTarget.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* HSE考核 - 违章类型分布 */}
-          {assessmentByViolationType.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">违章类型分布</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                  <PieChart>
-                    <Pie
-                      data={assessmentByViolationType}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={60}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      <Cell fill="#ef4444" />
-                      <Cell fill="#f97316" />
-                      <Cell fill="#eab308" />
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* HSE考核 - 考核金额排名 */}
+          {/* HSE考核 - 嵌套饼图 + 金额统计 */}
           <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle className="text-base">考核金额排名（前10）</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={amountByTarget} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" />
-                  <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(value: number) => `${value.toLocaleString()} 元`} />
-                  <Bar dataKey="value" fill="#ef4444" name="考核金额" />
-                </BarChart>
-              </ResponsiveContainer>
+            <CardContent className="pt-6">
+              <div className="flex flex-col lg:flex-row items-center gap-6">
+                {/* 嵌套饼图 */}
+                <div className="flex-shrink-0">
+                  <ResponsiveContainer width={320} height={280}>
+                    <PieChart>
+                      {/* 外环 - 考核对象 */}
+                      <Pie
+                        data={assessmentByTarget}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={80}
+                        outerRadius={120}
+                        paddingAngle={2}
+                        dataKey="value"
+                      >
+                        {assessmentByTarget.map((_, index) => (
+                          <Cell key={`outer-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      {/* 内环 - 违章类型 */}
+                      <Pie
+                        data={assessmentByViolationType}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={40}
+                        outerRadius={75}
+                        paddingAngle={2}
+                        dataKey="value"
+                      >
+                        {assessmentByViolationType.map((entry, index) => (
+                          <Cell 
+                            key={`inner-${index}`} 
+                            fill={violationTypeColors[entry.name] || '#6b7280'} 
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        formatter={(value: number, name: string, props: any) => {
+                          const payload = props.payload;
+                          return [`${value} 次`, payload.name];
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  {/* 图例说明 */}
+                  <div className="flex justify-center gap-4 mt-2 text-xs">
+                    <div className="flex items-center gap-1">
+                      <div className="w-3 h-3 rounded-full bg-gray-300 border-2 border-gray-400" />
+                      <span>外环：考核对象</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <div className="w-3 h-3 rounded-full bg-gray-400" />
+                      <span>内环：违章类型</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 金额统计 */}
+                <div className="flex-1 min-w-0">
+                  <div className="mb-4">
+                    <p className="text-sm text-gray-500">考核总金额</p>
+                    <p className="text-3xl font-bold text-red-600">{totalAmount.toLocaleString()} 元</p>
+                  </div>
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium text-gray-700 mb-2">违章类型金额明细</p>
+                    {amountByViolationType.map((item) => (
+                      <div key={item.name} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div 
+                            className="w-3 h-3 rounded-full" 
+                            style={{ backgroundColor: violationTypeColors[item.name] || '#6b7280' }} 
+                          />
+                          <span className="text-sm">{item.name}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-sm font-semibold text-red-600">
+                            {item.value.toLocaleString()} 元
+                          </span>
+                          <span className="text-xs text-gray-400 ml-2">
+                            ({totalAmount > 0 ? ((item.value / totalAmount) * 100).toFixed(1) : 0}%)
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
-
-          {/* HSE考核 - 违章类型金额汇总 */}
-          {amountByViolationType.length > 0 && (
-            <Card className="lg:col-span-2">
-              <CardHeader>
-                <CardTitle className="text-base">违章类型金额汇总</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={amountByViolationType}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip formatter={(value: number) => `${value.toLocaleString()} 元`} />
-                    <Bar dataKey="value" name="考核金额">
-                      <Cell fill="#ef4444" />
-                      <Cell fill="#f97316" />
-                      <Cell fill="#eab308" />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          )}
         </>
       )}
     </div>
