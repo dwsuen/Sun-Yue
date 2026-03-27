@@ -252,6 +252,7 @@ function SafetyManagementApp() {
             checks={checks}
             trainings={trainings}
             accidents={accidents}
+            hseAssessments={hseAssessments}
           />
         </div>
 
