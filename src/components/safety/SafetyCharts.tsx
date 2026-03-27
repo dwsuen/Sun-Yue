@@ -443,9 +443,9 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
           {/* HSE考核 - 嵌套饼图 + 金额统计 */}
           <Card className="lg:col-span-2">
             <CardContent className="pt-6">
-              <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8">
-                {/* 饼图 - 违章类型 */}
-                <div className="flex-shrink-0">
+              <div className="flex flex-col lg:flex-row items-start gap-8">
+                {/* 左侧：饼图 + 考核对象 */}
+                <div className="flex flex-col items-center flex-shrink-0">
                   <ResponsiveContainer width={240} height={240}>
                     <PieChart>
                       <Pie
@@ -472,7 +472,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                       />
                     </PieChart>
                   </ResponsiveContainer>
-                  {/* 被考核单位 */}
+                  {/* 考核对象 */}
                   {assessmentByTarget.length > 0 && (
                     <div className="mt-2 text-center">
                       <p className="text-xs text-gray-500 mb-1">考核对象</p>
@@ -490,8 +490,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                   )}
                 </div>
 
-                {/* 金额统计 */}
-                <div className="flex-1 min-w-0 lg:pt-4">
+                {/* 右侧：金额统计 */}
+                <div className="flex-1 min-w-0 pt-4">
                   <div className="mb-5">
                     <p className="text-sm text-gray-500">考核总金额</p>
                     <p className="text-2xl font-bold text-red-600">{totalAmount.toLocaleString()} 元</p>
