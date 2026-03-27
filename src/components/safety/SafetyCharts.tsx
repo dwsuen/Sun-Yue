@@ -271,13 +271,70 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     '其他': '#6b7280',
   };
 
-  // 各项目隐患数量
-  const projectHazardData = Object.entries(
-    hazards.reduce((acc, h) => {
-      acc[h.projectName] = (acc[h.projectName] || 0) + 1;
+  // 隐患数量趋势（按周统计）
+  const hazardTrendByWeek = (() => {
+    // 辅助函数：获取ISO周数
+    const getISOWeek = (dateStr: string): number => {
+      const date = new Date(dateStr);
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+    };
+
+    // 辅助函数：获取日期所在的周标识（年-周）
+    const getWeekKey = (dateStr: string): string => {
+      const date = new Date(dateStr);
+      const year = date.getFullYear();
+      const week = getISOWeek(dateStr);
+      return `${year}-${week.toString().padStart(2, '0')}`;
+    };
+
+    // 按周聚合数据
+    const weeklyData = hazards.reduce((acc, h) => {
+      const weekKey = getWeekKey(h.discoverDate);
+      acc[weekKey] = (acc[weekKey] || 0) + 1;
       return acc;
-    }, {} as Record<string, number>)
-  ).map(([name, value]) => ({ name: name.length > 10 ? name.substring(0, 10) + '...' : name, value }));
+    }, {} as Record<string, number>);
+
+    // 按周标识排序
+    const sorted = Object.entries(weeklyData).sort(([a], [b]) => a.localeCompare(b));
+    
+    if (sorted.length === 0) return [];
+    
+    // 取最近12周
+    const recentSorted = sorted.slice(-12);
+    const startWeekKey = recentSorted[0][0];
+    const endWeekKey = recentSorted[recentSorted.length - 1][0];
+    
+    const [startYear, startWeek] = startWeekKey.split('-').map(Number);
+    const [endYear, endWeek] = endWeekKey.split('-').map(Number);
+    
+    // 生成连续的周序列
+    const continuousData: { week: string; count: number; sortKey: string }[] = [];
+    let currentYear = startYear;
+    let currentWeek = startWeek;
+    
+    while (currentYear < endYear || (currentYear === endYear && currentWeek <= endWeek)) {
+      const weekKey = `${currentYear}-${currentWeek.toString().padStart(2, '0')}`;
+      const weekLabel = `${currentYear}年第${currentWeek}周`;
+      
+      continuousData.push({
+        week: weekLabel,
+        count: weeklyData[weekKey] || 0,
+        sortKey: weekKey,
+      });
+      
+      currentWeek++;
+      if (currentWeek > 53) {
+        currentWeek = 1;
+        currentYear++;
+      }
+    }
+    
+    return continuousData.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).map(({ sortKey, ...rest }) => rest);
+  })();
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -379,21 +436,33 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
         </CardContent>
       </Card>
 
-      {/* 各项目隐患数量 */}
+      {/* 隐患数量趋势 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">各项目隐患数量</CardTitle>
+          <CardTitle className="text-lg">隐患数量趋势（按周统计）</CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={projectHazardData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" />
-              <YAxis dataKey="name" type="category" width={100} />
-              <Tooltip />
-              <Bar dataKey="value" fill="#ffc658" name="隐患数" />
-            </BarChart>
-          </ResponsiveContainer>
+          {hazardTrendByWeek.length > 0 ? (
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={hazardTrendByWeek}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="week" tick={{ fontSize: 12 }} />
+                <YAxis />
+                <Tooltip />
+                <Line 
+                  type="monotone" 
+                  dataKey="count" 
+                  stroke="#ffc658" 
+                  strokeWidth={2} 
+                  name="隐患数量" 
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex items-center justify-center h-[250px] text-gray-400">
+              暂无数据
+            </div>
+          )}
         </CardContent>
       </Card>
 
