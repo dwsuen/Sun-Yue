@@ -39,18 +39,19 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     if (!checkChartRef.current) return;
 
     try {
-      // 动态导入 html2canvas
-      const html2canvas = (await import('html2canvas')).default;
+      // 动态导入 dom-to-image-more
+      const domToImage = await import('dom-to-image-more');
       
-      const canvas = await html2canvas(checkChartRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2, // 高清
+      const dataUrl = await domToImage.toPng(checkChartRef.current, {
+        quality: 1,
+        scale: 2,
+        bgcolor: '#ffffff',
       });
 
       // 创建下载链接
       const link = document.createElement('a');
       link.download = `安全检查问题统计_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.href = dataUrl;
       link.click();
     } catch (error) {
       console.error('导出图片失败:', error);
@@ -387,8 +388,8 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* 安全检查问题数量趋势 */}
-      <Card className="lg:col-span-2" ref={checkChartRef}>
-        <CardHeader>
+      <Card className="lg:col-span-2" ref={checkChartRef} style={{ backgroundColor: '#ffffff' }}>
+        <CardHeader style={{ backgroundColor: '#ffffff' }}>
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">安全检查问题统计</CardTitle>
             {checkIssueTrendByUnit.units.length > 0 && (
