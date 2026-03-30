@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { SafetyHazard, SafetyCheck, SafetyTraining, AccidentRecord, TrainingType, HSEAssessment } from '@/types/safety';
 import {
   BarChart,
@@ -17,6 +18,8 @@ import {
   Line,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Download } from 'lucide-react';
 
 interface SafetyChartsProps {
   hazards: SafetyHazard[];
@@ -29,6 +32,31 @@ interface SafetyChartsProps {
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
 
 export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessments = [] }: SafetyChartsProps) {
+  const checkChartRef = useRef<HTMLDivElement>(null);
+
+  // 导出图表为图片
+  const exportChartAsImage = async () => {
+    if (!checkChartRef.current) return;
+
+    try {
+      // 动态导入 html2canvas
+      const html2canvas = (await import('html2canvas')).default;
+      
+      const canvas = await html2canvas(checkChartRef.current, {
+        backgroundColor: '#ffffff',
+        scale: 2, // 高清
+      });
+
+      // 创建下载链接
+      const link = document.createElement('a');
+      link.download = `安全检查问题统计_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (error) {
+      console.error('导出图片失败:', error);
+    }
+  };
+
   // 隐患类型分布
   const hazardCategoryData = Object.entries(
     hazards.reduce((acc, h) => {
@@ -359,9 +387,22 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* 安全检查问题数量趋势 */}
-      <Card className="lg:col-span-2">
+      <Card className="lg:col-span-2" ref={checkChartRef}>
         <CardHeader>
-          <CardTitle className="text-lg">安全检查问题统计</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg">安全检查问题统计</CardTitle>
+            {checkIssueTrendByUnit.units.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportChartAsImage}
+                className="gap-1"
+              >
+                <Download className="h-4 w-4" />
+                导出图片
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {checkIssueTrendByUnit.units.length > 0 ? (
