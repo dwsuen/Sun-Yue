@@ -42,6 +42,14 @@ const hazardCategoryColors: Record<string, string> = {
   '其他': '#ffc658',
 };
 
+// 隐患状态颜色映射
+const hazardStatusColors: Record<string, string> = {
+  '待整改': '#ef4444',
+  '整改中': '#f97316',
+  '已整改': '#22c55e',
+  '已验收': '#3b82f6',
+};
+
 export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessments = [] }: SafetyChartsProps) {
   const checkChartRef = useRef<HTMLDivElement>(null);
 
@@ -92,13 +100,28 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     })).sort((a, b) => b.total - a.total); // 按总数降序排列
   })();
 
-  // 隐患状态分布
-  const hazardStatusData = Object.entries(
-    hazards.reduce((acc, h) => {
-      acc[h.status] = (acc[h.status] || 0) + 1;
+  // 隐患状态分布（按责任单位分组）
+  const hazardStatusByUnit = (() => {
+    // 获取所有责任单位
+    const units = [...new Set(hazards.map(h => h.rectificationUnit || '未指定'))];
+    
+    // 按责任单位分组统计隐患状态
+    const dataByUnit = hazards.reduce((acc, h) => {
+      const unit = h.rectificationUnit || '未指定';
+      if (!acc[unit]) {
+        acc[unit] = {};
+      }
+      acc[unit][h.status] = (acc[unit][h.status] || 0) + 1;
       return acc;
-    }, {} as Record<string, number>)
-  ).map(([name, value]) => ({ name, value }));
+    }, {} as Record<string, Record<string, number>>);
+    
+    // 转换为图表数据格式
+    return units.map(unit => ({
+      unit,
+      data: Object.entries(dataByUnit[unit] || {}).map(([name, value]) => ({ name, value })),
+      total: Object.values(dataByUnit[unit] || {}).reduce((sum, v) => sum + v, 0),
+    })).sort((a, b) => b.total - a.total);
+  })();
 
   // 隐患等级分布
   const hazardLevelData = Object.entries(
@@ -527,15 +550,60 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
           <CardTitle className="text-lg">隐患状态分布</CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={hazardStatusData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="value" fill="#8884d8" name="数量" />
-            </BarChart>
-          </ResponsiveContainer>
+          {hazardStatusByUnit.length > 0 ? (
+            <div className="space-y-4">
+              {/* 图例 */}
+              <div className="flex flex-wrap justify-center gap-4">
+                {Object.entries(hazardStatusColors).map(([status, color]) => (
+                  <div key={status} className="flex items-center gap-1.5">
+                    <div 
+                      className="w-3 h-3 rounded-full" 
+                      style={{ backgroundColor: color }} 
+                    />
+                    <span className="text-xs text-gray-600">{status}</span>
+                  </div>
+                ))}
+              </div>
+              {/* 饼图 */}
+              <div className="flex flex-wrap justify-center gap-6">
+                {hazardStatusByUnit.map((group) => (
+                  <div key={group.unit} className="flex flex-col items-center">
+                    <ResponsiveContainer width={160} height={160}>
+                      <PieChart>
+                        <Pie
+                          data={group.data}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={30}
+                          outerRadius={60}
+                          paddingAngle={2}
+                          dataKey="value"
+                          label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                          labelLine={false}
+                        >
+                          {group.data.map((entry, index) => (
+                            <Cell 
+                              key={`cell-${index}`} 
+                              fill={hazardStatusColors[entry.name] || COLORS[index % COLORS.length]} 
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip 
+                          formatter={(value: number, name: string) => [`${value} 条`, name]}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <p className="text-sm font-medium text-gray-700 text-center mt-1">{group.unit}</p>
+                    <p className="text-xs text-gray-500">{group.total} 条</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-[200px] text-gray-400">
+              暂无数据
+            </div>
+          )}
         </CardContent>
       </Card>
 
