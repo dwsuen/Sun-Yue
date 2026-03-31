@@ -499,7 +499,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       {/* 隐患数量趋势 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">隐患数量趋势（按责任单位分周统计）</CardTitle>
+          <CardTitle className="text-lg">隐患数量趋势</CardTitle>
         </CardHeader>
         <CardContent>
           {hazardTrendByUnit.units.length > 0 ? (
