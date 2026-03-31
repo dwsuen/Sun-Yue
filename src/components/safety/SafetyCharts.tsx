@@ -505,14 +505,14 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
               <div className="flex flex-wrap justify-center gap-10">
                 {hazardCategoryByUnit.map((group) => (
                   <div key={group.unit} className="flex flex-col items-center">
-                    <ResponsiveContainer width={160} height={160}>
+                    <ResponsiveContainer width={180} height={180}>
                       <PieChart>
                         <Pie
                           data={group.data}
                           cx="50%"
                           cy="50%"
-                          innerRadius={30}
-                          outerRadius={60}
+                          innerRadius={35}
+                          outerRadius={65}
                           paddingAngle={2}
                           dataKey="value"
                           label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
@@ -565,17 +565,17 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                 ))}
               </div>
               {/* 饼图 */}
-              <div className="flex flex-wrap justify-center gap-6">
+              <div className="flex flex-wrap justify-center gap-10">
                 {hazardStatusByUnit.map((group) => (
                   <div key={group.unit} className="flex flex-col items-center">
-                    <ResponsiveContainer width={160} height={160}>
+                    <ResponsiveContainer width={180} height={180}>
                       <PieChart>
                         <Pie
                           data={group.data}
                           cx="50%"
                           cy="50%"
-                          innerRadius={30}
-                          outerRadius={60}
+                          innerRadius={35}
+                          outerRadius={65}
                           paddingAngle={2}
                           dataKey="value"
                           label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
