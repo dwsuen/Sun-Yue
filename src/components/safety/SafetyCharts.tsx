@@ -502,7 +502,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                 ))}
               </div>
               {/* 饼图 */}
-              <div className="flex flex-wrap justify-center gap-6">
+              <div className="flex flex-wrap justify-center gap-10">
                 {hazardCategoryByUnit.map((group) => (
                   <div key={group.unit} className="flex flex-col items-center">
                     <ResponsiveContainer width={160} height={160}>
