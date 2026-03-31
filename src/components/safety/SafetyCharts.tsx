@@ -419,7 +419,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                     key={unit}
                     dataKey={`${unit}_issues`} 
                     fill={COLORS[index % COLORS.length]} 
-                    name={`${unit} 问题数`} 
+                    name={unit} 
                   />
                 ))}
               </BarChart>
