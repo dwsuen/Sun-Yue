@@ -411,7 +411,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
               <BarChart data={checkIssueTrendByUnit.data}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="week" tick={{ fontSize: 12 }} />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip />
                 <Legend />
                 {checkIssueTrendByUnit.units.map((unit, index) => (
@@ -507,7 +507,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
               <BarChart data={hazardTrendByUnit.data}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="week" tick={{ fontSize: 12 }} />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip />
                 <Legend />
                 {hazardTrendByUnit.units.map((unit, index) => (
