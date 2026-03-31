@@ -58,13 +58,28 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
     }
   };
 
-  // 隐患类型分布
-  const hazardCategoryData = Object.entries(
-    hazards.reduce((acc, h) => {
-      acc[h.category] = (acc[h.category] || 0) + 1;
+  // 隐患类型分布（按责任单位分组）
+  const hazardCategoryByUnit = (() => {
+    // 获取所有责任单位
+    const units = [...new Set(hazards.map(h => h.rectificationUnit || '未指定'))];
+    
+    // 按责任单位分组统计隐患类型
+    const dataByUnit = hazards.reduce((acc, h) => {
+      const unit = h.rectificationUnit || '未指定';
+      if (!acc[unit]) {
+        acc[unit] = {};
+      }
+      acc[unit][h.category] = (acc[unit][h.category] || 0) + 1;
       return acc;
-    }, {} as Record<string, number>)
-  ).map(([name, value]) => ({ name, value }));
+    }, {} as Record<string, Record<string, number>>);
+    
+    // 转换为图表数据格式
+    return units.map(unit => ({
+      unit,
+      data: Object.entries(dataByUnit[unit] || {}).map(([name, value]) => ({ name, value })),
+      total: Object.values(dataByUnit[unit] || {}).reduce((sum, v) => sum + v, 0),
+    })).sort((a, b) => b.total - a.total); // 按总数降序排列
+  })();
 
   // 隐患状态分布
   const hazardStatusData = Object.entries(
@@ -432,31 +447,46 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
         </CardContent>
       </Card>
 
-      {/* 隐患类型分布 */}
+      {/* 隐患类型分布（按责任单位） */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">隐患类型分布</CardTitle>
+          <CardTitle className="text-lg">隐患类型分布（按责任单位统计）</CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <PieChart>
-              <Pie
-                data={hazardCategoryData}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {hazardCategoryData.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
+          {hazardCategoryByUnit.length > 0 ? (
+            <div className="flex flex-wrap justify-center gap-6">
+              {hazardCategoryByUnit.map((group) => (
+                <div key={group.unit} className="flex flex-col items-center">
+                  <ResponsiveContainer width={160} height={160}>
+                    <PieChart>
+                      <Pie
+                        data={group.data}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={30}
+                        outerRadius={60}
+                        paddingAngle={2}
+                        dataKey="value"
+                      >
+                        {group.data.map((_, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        formatter={(value: number, name: string) => [`${value} 条`, name]}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <p className="text-sm font-medium text-gray-700 text-center mt-1">{group.unit}</p>
+                  <p className="text-xs text-gray-500">{group.total} 条</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-[200px] text-gray-400">
+              暂无数据
+            </div>
+          )}
         </CardContent>
       </Card>
 
