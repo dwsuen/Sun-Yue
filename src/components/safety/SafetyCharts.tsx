@@ -505,7 +505,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
               <div className="flex flex-wrap justify-center gap-10">
                 {hazardCategoryByUnit.map((group) => (
                   <div key={group.unit} className="flex flex-col items-center">
-                    <ResponsiveContainer width={180} height={180}>
+                    <ResponsiveContainer width={200} height={200}>
                       <PieChart>
                         <Pie
                           data={group.data}
@@ -516,7 +516,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                           paddingAngle={2}
                           dataKey="value"
                           label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-                          labelLine={false}
+                          labelLine={true}
                         >
                           {group.data.map((entry, index) => (
                             <Cell 
@@ -568,7 +568,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
               <div className="flex flex-wrap justify-center gap-10">
                 {hazardStatusByUnit.map((group) => (
                   <div key={group.unit} className="flex flex-col items-center">
-                    <ResponsiveContainer width={180} height={180}>
+                    <ResponsiveContainer width={200} height={200}>
                       <PieChart>
                         <Pie
                           data={group.data}
@@ -579,7 +579,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
                           paddingAngle={2}
                           dataKey="value"
                           label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-                          labelLine={false}
+                          labelLine={true}
                         >
                           {group.data.map((entry, index) => (
                             <Cell 
