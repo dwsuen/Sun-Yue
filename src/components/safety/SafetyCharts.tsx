@@ -450,7 +450,7 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
       {/* 隐患类型分布（按责任单位） */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">隐患类型分布（按责任单位统计）</CardTitle>
+          <CardTitle className="text-lg">隐患类型分布</CardTitle>
         </CardHeader>
         <CardContent>
           {hazardCategoryByUnit.length > 0 ? (
