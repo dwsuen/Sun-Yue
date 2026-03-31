@@ -31,6 +31,17 @@ interface SafetyChartsProps {
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
 
+// 隐患类型颜色映射
+const hazardCategoryColors: Record<string, string> = {
+  '高处坠落': '#0088FE',
+  '坍塌': '#00C49F',
+  '物体打击': '#FFBB28',
+  '机械伤害': '#FF8042',
+  '触电': '#8884d8',
+  '火灾': '#82ca9d',
+  '其他': '#ffc658',
+};
+
 export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessments = [] }: SafetyChartsProps) {
   const checkChartRef = useRef<HTMLDivElement>(null);
 
@@ -454,35 +465,53 @@ export function SafetyCharts({ hazards, checks, trainings, accidents, hseAssessm
         </CardHeader>
         <CardContent>
           {hazardCategoryByUnit.length > 0 ? (
-            <div className="flex flex-wrap justify-center gap-6">
-              {hazardCategoryByUnit.map((group) => (
-                <div key={group.unit} className="flex flex-col items-center">
-                  <ResponsiveContainer width={160} height={160}>
-                    <PieChart>
-                      <Pie
-                        data={group.data}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={30}
-                        outerRadius={60}
-                        paddingAngle={2}
-                        dataKey="value"
-                        label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
-                        labelLine={false}
-                      >
-                        {group.data.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip 
-                        formatter={(value: number, name: string) => [`${value} 条`, name]}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <p className="text-sm font-medium text-gray-700 text-center mt-1">{group.unit}</p>
-                  <p className="text-xs text-gray-500">{group.total} 条</p>
-                </div>
-              ))}
+            <div className="space-y-4">
+              {/* 图例 */}
+              <div className="flex flex-wrap justify-center gap-4">
+                {Object.entries(hazardCategoryColors).map(([category, color]) => (
+                  <div key={category} className="flex items-center gap-1.5">
+                    <div 
+                      className="w-3 h-3 rounded-full" 
+                      style={{ backgroundColor: color }} 
+                    />
+                    <span className="text-xs text-gray-600">{category}</span>
+                  </div>
+                ))}
+              </div>
+              {/* 饼图 */}
+              <div className="flex flex-wrap justify-center gap-6">
+                {hazardCategoryByUnit.map((group) => (
+                  <div key={group.unit} className="flex flex-col items-center">
+                    <ResponsiveContainer width={160} height={160}>
+                      <PieChart>
+                        <Pie
+                          data={group.data}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={30}
+                          outerRadius={60}
+                          paddingAngle={2}
+                          dataKey="value"
+                          label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+                          labelLine={false}
+                        >
+                          {group.data.map((entry, index) => (
+                            <Cell 
+                              key={`cell-${index}`} 
+                              fill={hazardCategoryColors[entry.name] || COLORS[index % COLORS.length]} 
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip 
+                          formatter={(value: number, name: string) => [`${value} 条`, name]}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <p className="text-sm font-medium text-gray-700 text-center mt-1">{group.unit}</p>
+                    <p className="text-xs text-gray-500">{group.total} 条</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="flex items-center justify-center h-[200px] text-gray-400">
